@@ -20,12 +20,24 @@ export default defineConfig({
     tsconfigPaths(),
   ],
   server: {
-    host: "::",
+    host: true,
     port: 8080,
-    strictPort: true,
   },
   build: {
-    outDir: "dist",
     sourcemap: false,
+
+    cssCodeSplit: true,
+
+    minify: "esbuild",
+
+    chunkSizeWarningLimit: 1000,
+
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom"],
+        },
+      },
+    },
   },
 });

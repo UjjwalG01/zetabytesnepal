@@ -1,10 +1,10 @@
 export const SITE = {
   name: "Zetabytes Nepal",
-  tagline: "Smart Management Solutions for Fitness & Education",
+  tagline: "Smart Operation, Smarter Decisions",
   phone: "9716801616",
   phoneDisplay: "+977 971-6801616",
   whatsapp: "9716801616",
-  email: "info@zeansoftware.com",
+  email: "info@zetabytesnepal.com.np",
   address: "Chabahil-07, Kathmandu, Nepal",
   social: {
     facebook: "https://www.facebook.com/profile.php?id=61591654724497",
@@ -16,12 +16,12 @@ export const SITE = {
 } as const;
 
 export const PRODUCTS = [
+  { slug: "zean-school", name: "Shaurya Software", tag: "School Operation Management System" },
+  { slug: "student-portal", name: "Student/Parent App", tag: "Custom Institution Portals" },
   { slug: "zean-fitness", name: "Zean Fitness", tag: "Gym & Fitness Management" },
-  { slug: "zean-school", name: "Zean School", tag: "School Management System" },
-  { slug: "student-portal", name: "Student Portal App", tag: "Custom Institution Portals" },
-  { slug: "zean-member-app", name: "Zean Member App", tag: "Member-Facing Mobile App" },
+  { slug: "zean-member-app", name: "Zean Member App", tag: "Gym Member App" },
 ] as const;
 
 export type ProductSlug = (typeof PRODUCTS)[number]["slug"];
 
-export const SITE_URL = "https://zeansoftware.com"
+export const SITE_URL = "https://zetabytesnepal.com.np"
