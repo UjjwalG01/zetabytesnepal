@@ -1,0 +1,48 @@
+from pathlib import Path
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    APP_NAME: str = "Zetabytes Nepal CMS API"
+    ENVIRONMENT: str = "development"
+    DEBUG: bool = False
+
+    DATABASE_URL: str = "sqlite+aiosqlite:///./zetabytes_dev.db"
+
+    SECRET_KEY: str = "change-me-in-production"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 14
+
+    CORS_ORIGINS: str = "http://localhost:8080,http://127.0.0.1:8080"
+
+    SEED_ADMIN_EMAIL: str = "admin@zetabytesnepal.com.np"
+    SEED_ADMIN_PASSWORD: str = "ChangeMe@Zeta2026"
+    SEED_ADMIN_NAME: str = "Zetabytes Admin"
+
+    UPLOAD_DIR: str = "uploads"
+    MAX_UPLOAD_MB: int = 5
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    @property
+    def upload_path(self) -> Path:
+        p = Path(self.UPLOAD_DIR)
+        if not p.is_absolute():
+            p = BASE_DIR / p
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+
+settings = Settings()

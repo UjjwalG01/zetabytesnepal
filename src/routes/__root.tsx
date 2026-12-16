@@ -11,6 +11,7 @@ import { useEffect } from "react";
 import { SiteHeader } from "@/components/zeta/SiteHeader";
 import { SiteFooter } from "@/components/zeta/SiteFooter";
 import { TrialProvider } from "@/lib/trial-context";
+import { ProductTransitionProvider } from "@/lib/product-transition";
 import { TrialModal } from "@/components/zeta/TrialModal";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -127,20 +128,24 @@ function DocumentHeadSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdmin = pathname.startsWith("/admin");
 
   return (
     <QueryClientProvider client={queryClient}>
       <TrialProvider>
-        <DocumentHeadSync />
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
-          <SiteHeader />
-          <main className="flex-1">
-            <Outlet />
-          </main>
-          <SiteFooter />
-        </div>
-        <TrialModal />
-        <Toaster position="top-center" richColors />
+        <ProductTransitionProvider>
+          <DocumentHeadSync />
+          <div className="flex min-h-screen flex-col bg-background text-foreground">
+            {!isAdmin && <SiteHeader />}
+            <main className="flex-1">
+              <Outlet />
+            </main>
+            {!isAdmin && <SiteFooter />}
+          </div>
+          <TrialModal />
+          <Toaster position="top-center" richColors />
+        </ProductTransitionProvider>
       </TrialProvider>
     </QueryClientProvider>
   );

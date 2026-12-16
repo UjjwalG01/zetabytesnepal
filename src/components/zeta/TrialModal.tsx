@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { MessageCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { PRODUCTS, SITE, type ProductSlug } from "@/lib/site";
 import { useTrial } from "@/lib/trial-context";
+import { apiFetch, type PublicLeadResponse } from "@/lib/api";
 
 const PLAN_OPTIONS: Record<ProductSlug, string[]> = {
   "zean-fitness": ["Basic (up to 500 members)", "Premium (unlimited, biometric access)"],
@@ -175,9 +176,28 @@ export function TrialModal() {
     }
 
     setSubmitting(true);
-    const whatsappUrl = buildWhatsAppUrl();
+    let whatsappUrl = buildWhatsAppUrl();
+    let finalSummary = summary;
 
-    // Static SPA build — no backend. Lead is delivered via WhatsApp only.
+    try {
+      const saved = await apiFetch<PublicLeadResponse>("/public/leads", {
+        method: "POST",
+        body: JSON.stringify({
+          source: "trial",
+          organization: company,
+          contact_name: contactName,
+          phone,
+          email: email || null,
+          product_slug: product,
+          plan_label: planOrDetails || null,
+          message: needsFreeText ? details : null,
+        }),
+      });
+      whatsappUrl = saved.whatsapp_url;
+      finalSummary = saved.summary;
+    } catch {
+      // Fallback to direct WhatsApp if backend is temporarily unreachable
+    }
 
     try {
       localStorage.setItem(RATE_LIMIT_KEY, String(Date.now()));
@@ -186,8 +206,8 @@ export function TrialModal() {
     }
 
     setSubmitting(false);
-    setSubmitted({ url: whatsappUrl, summary });
-    toast.success(summary);
+    setSubmitted({ url: whatsappUrl, summary: finalSummary });
+    toast.success(finalSummary);
 
     // Auto-open WhatsApp so user can send the pre-filled message.
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");

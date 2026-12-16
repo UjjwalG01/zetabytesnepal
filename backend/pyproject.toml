@@ -1,0 +1,32 @@
+[project]
+name = "zetabytes-backend"
+version = "1.0.0"
+description = "Production FastAPI CMS & Leads CRM backend for Zetabytes Nepal Pvt. Ltd."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.34.0",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30.0",
+  "aiosqlite>=0.20.0",
+  "alembic>=1.14.0",
+  "pydantic>=2.10.0",
+  "pydantic-settings>=2.7.0",
+  "email-validator>=2.2.0",
+  "pyjwt>=2.10.0",
+  "pwdlib[argon2]>=0.2.1",
+  "python-multipart>=0.0.20",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.25.0",
+  "httpx>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]

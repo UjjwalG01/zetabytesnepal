@@ -198,16 +198,14 @@ function PricingPage() {
       </div>
 
       <div
-        className={`mt-12 grid gap-6 ${
-          plans.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:mx-auto lg:max-w-4xl"
-        }`}
+        className={`mt-12 grid gap-6 ${plans.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:mx-auto lg:max-w-4xl"
+          }`}
       >
         {plans.map((p, i) => (
           <Reveal key={p.name} delay={i * 0.08}>
             <div
-              className={`relative h-full rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${
-                p.highlight ? "border-brand ring-1 ring-brand/40" : ""
-              }`}
+              className={`relative h-full rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${p.highlight ? "border-brand ring-1 ring-brand/40" : ""
+                }`}
             >
               {p.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand px-3 py-0.5 text-xs font-semibold text-brand-foreground">
@@ -231,9 +229,8 @@ function PricingPage() {
                 )}
               </div>
               <Button
-                className={`mt-5 w-full ${
-                  p.highlight ? "bg-brand text-brand-foreground hover:bg-brand/90" : ""
-                }`}
+                className={`mt-5 w-full ${p.highlight ? "bg-brand text-brand-foreground hover:bg-brand/90" : ""
+                  }`}
                 variant={p.highlight ? "default" : "outline"}
                 onClick={() => openTrial({ productSlug: product, planLabel: p.name })}
               >

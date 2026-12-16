@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react";
 import { SITE, SITE_URL } from "@/lib/site";
 import { SocialIcons } from "@/components/zeta/SocialIcons";
+import { apiFetch, type PublicLeadResponse } from "@/lib/api";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/contact")({
@@ -32,7 +33,7 @@ function ContactPage() {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
     const msg =
@@ -42,13 +43,28 @@ function ContactPage() {
       `• *Phone:* ${encodeURIComponent(phone)}%0A` +
       (email ? `• *Email:* ${encodeURIComponent(email)}%0A` : "") +
       `• *Message:* ${encodeURIComponent(message)}`;
-    const url = `https://wa.me/${SITE.whatsapp}?text=${msg}`;
+    let url = `https://wa.me/${SITE.whatsapp}?text=${msg}`;
 
-    setTimeout(() => {
-      setSending(false);
+    try {
+      const saved = await apiFetch<PublicLeadResponse>("/public/leads", {
+        method: "POST",
+        body: JSON.stringify({
+          source: "contact",
+          organization: org,
+          contact_name: name,
+          phone,
+          email: email || null,
+          message,
+        }),
+      });
+      url = saved.whatsapp_url;
+      toast.success(`${saved.summary} Redirecting to WhatsApp…`);
+    } catch {
       toast.success(`Thanks ${name || "there"}! Redirecting to WhatsApp…`);
+    } finally {
+      setSending(false);
       window.open(url, "_blank", "noopener,noreferrer");
-    }, 500);
+    }
   };
 
   return (
