@@ -17,7 +17,7 @@ export const Route = createFileRoute("/pricing")({
       {
         name: "description",
         content:
-          "Transparent NPR pricing for Zean Fitness, Zean School, Student Portal and Member App. Monthly or yearly billing with 15% savings.",
+          "Transparent NPR pricing for Shaurya Mobile, Shaurya School, Student Portal and Member App. Monthly or yearly billing with 15% savings.",
       },
       { property: "og:title", content: "Pricing — Zetabytes Nepal" },
     ],
@@ -28,127 +28,77 @@ export const Route = createFileRoute("/pricing")({
 type Plan = { name: string; price: number; tag: string; features: string[]; highlight?: boolean };
 
 const PLANS: Record<ProductSlug, (yearly: boolean) => Plan[]> = {
-  "zean-fitness": (y) => [
-    {
-      name: "Basic",
-      price: y ? 1699 : 1999,
-      tag: "Great for a single studio",
-      features: [
-        "Up to 500 members",
-        "Attendance & check-ins",
-        "Basic bookings",
-        "Payments & receipts",
-        "Email support",
-      ],
-    },
-    {
-      name: "Premium",
-      price: y ? 2549 : 2999,
-      tag: "For multi-branch clubs",
-      features: [
-        "Unlimited members",
-        "Biometric access",
-        "Advanced bookings & PT",
-        "Reports & forecasting",
-        "Staff & payroll",
-        "Priority support",
-      ],
-      highlight: true,
-    },
-  ],
-  "zean-school": (y) => [
-    {
-      name: "Basic",
-      price: y ? 3399 : 3999,
-      tag: "For small schools",
-      features: [
-        "Up to 300 students",
-        "Attendance & exams",
-        "Fee collection",
-        "Parent SMS",
-        "Email support",
-      ],
-    },
+  "shaurya-school": (y) => [
     {
       name: "Standard",
-      price: y ? 5099 : 5999,
-      tag: "Growing institutions",
+      price: y ? 20400 / 12 : 2000,
+      tag: y
+        ? "Save 15% with yearly billing"
+        : "Essential school management solution",
       features: [
-        "Up to 1,000 students",
-        "Parent app",
-        "Timetable & grading",
-        "Library & transport",
-        "Online payments",
-        "Priority support",
+        "Student & academic management",
+        "Attendance management",
+        "Examinations & results",
+        "Fee collection & payment records",
+        "Staff & administration management",
+        "Standard reports & documents",
+        "Parent & student portal included",
+        "SHAURYA mobile app included",
+        "Role-based access & permissions",
+        "Standard technical support",
       ],
-      highlight: true,
     },
     {
       name: "Premium",
-      price: y ? 8499 : 9999,
-      tag: "Fully custom",
+      price: y ? 25500 / 12 : 2500,
+      tag: y
+        ? "Save 15% with yearly billing"
+        : "Complete school operations solution",
       features: [
-        "Unlimited students",
-        "Multi-branch",
-        "Custom modules",
-        "Dedicated onboarding",
-        "API access",
-        "24×7 support",
-      ],
-    },
-  ],
-  "student-portal": (y) => [
-    {
-      name: "Starter",
-      price: y ? 1699 : 1999,
-      tag: "Small institution portal",
-      features: [
-        "Up to 500 users",
-        "Notifications & circulars",
-        "Attendance view",
-        "Basic customization",
-      ],
-    },
-    {
-      name: "Custom Build",
-      price: y ? 0 : 0,
-      tag: "Priced per requirement",
-      features: [
-        "Custom modules",
-        "Branded mobile app",
-        "SSO & role scoping",
-        "Dedicated onboarding",
+        "Everything in Standard",
+        "Advanced academic management",
+        "Advanced attendance & examination tools",
+        "Fees & financial management",
+        "Inventory & procurement management",
+        "Advanced reports & analytics",
+        "Customizable documents & print layouts",
+        "Parent & student portal included",
+        "SHAURYA mobile app included",
+        "Advanced roles & permissions",
+        "Priority technical support",
       ],
       highlight: true,
     },
-  ],
-  "zean-member-app": (y) => [
     {
-      name: "Standard Member App",
-      price: y ? 1274 : 1499,
-      tag: "Branded app for your club",
-      features: ["Class bookings", "Digital pass (QR)", "Dues & renewals", "Push notifications"],
-    },
-    {
-      name: "Digital Pass",
-      price: y ? 849 : 999,
-      tag: "Lightweight member entry",
-      features: ["QR/digital pass only", "Basic profile", "Renewal reminders", "Standard support"],
-      highlight: true,
+      name: "Enterprise",
+      price: 0,
+      tag: "Tailored solution for large institutions",
+      features: [
+        "Everything in Premium",
+        "Custom module requirements",
+        "Advanced workflow customization",
+        "Multi-school or multi-branch requirements",
+        "Custom integrations & API requirements",
+        "Dedicated onboarding & implementation",
+        "Customized reports & dashboards",
+        "Dedicated technical support",
+        "Custom service-level agreement",
+        "Pricing based on requirements",
+      ],
     },
   ],
 };
 
 const TABS: { slug: ProductSlug; label: string; icon: typeof Dumbbell }[] = [
-  { slug: "zean-fitness", label: "Zean Fitness", icon: Dumbbell },
-  { slug: "zean-school", label: "Zean School", icon: GraduationCap },
+  { slug: "shaurya-school", label: "Shaurya School", icon: GraduationCap },
+  // { slug: "shaurya-mobile", label: "Shaurya Mobile", icon: Dumbbell },
   // { slug: "student-portal", label: "Student Portal", icon: Users },
   // { slug: "zean-member-app", label: "Member App", icon: Building2 },
 ];
 
 function PricingPage() {
   const { openTrial } = useTrial();
-  const [product, setProduct] = useState<ProductSlug>("zean-fitness");
+  const [product, setProduct] = useState<ProductSlug>("shaurya-school");
   const [yearly, setYearly] = useState(false);
 
   const plans = useMemo(() => PLANS[product](yearly), [product, yearly]);
@@ -198,16 +148,14 @@ function PricingPage() {
       </div>
 
       <div
-        className={`mt-12 grid gap-6 ${
-          plans.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:mx-auto lg:max-w-4xl"
-        }`}
+        className={`mt-12 grid gap-6 ${plans.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2 lg:mx-auto lg:max-w-4xl"
+          }`}
       >
         {plans.map((p, i) => (
           <Reveal key={p.name} delay={i * 0.08}>
             <div
-              className={`relative h-full rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${
-                p.highlight ? "border-brand ring-1 ring-brand/40" : ""
-              }`}
+              className={`relative h-full rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${p.highlight ? "border-brand ring-1 ring-brand/40" : ""
+                }`}
             >
               {p.highlight && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand px-3 py-0.5 text-xs font-semibold text-brand-foreground">
@@ -231,9 +179,8 @@ function PricingPage() {
                 )}
               </div>
               <Button
-                className={`mt-5 w-full ${
-                  p.highlight ? "bg-brand text-brand-foreground hover:bg-brand/90" : ""
-                }`}
+                className={`mt-5 w-full ${p.highlight ? "bg-brand text-brand-foreground hover:bg-brand/90" : ""
+                  }`}
                 variant={p.highlight ? "default" : "outline"}
                 onClick={() => openTrial({ productSlug: product, planLabel: p.name })}
               >

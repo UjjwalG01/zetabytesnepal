@@ -11,7 +11,7 @@ export const Route = createFileRoute("/about-us")({
       {
         name: "description",
         content:
-          "Zetabytes Nepal is a Kathmandu-based SaaS company building Zean Fitness, Zean School and companion apps for institutions across Nepal.",
+          "Zetabytes Nepal is a Kathmandu-based SaaS company building Shaurya Mobile, Shaurya School and companion apps for institutions across Nepal.",
       },
       { property: "og:title", content: "About Zetabytes Nepal" },
     ],
@@ -19,41 +19,64 @@ export const Route = createFileRoute("/about-us")({
   }),
 });
 
+
 function AboutPage() {
   return (
     <>
+      {/* Hero */}
       <section className="border-b bg-surface">
         <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8">
           <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
             About Us
           </div>
+
           <h1 className="mt-2 font-heading text-4xl font-bold sm:text-5xl">
-            Software built in Nepal, for Nepal
+            Building smarter schools across Nepal
           </h1>
+
           <p className="mt-5 text-muted-foreground">
-            Zetabytes Nepal is a Kathmandu-based product company building the{" "}
-            <strong className="text-foreground">Zean Software Suite</strong> — modern SaaS for gyms,
-            wellness studios, schools and institutions. We combine local support with
-            enterprise-grade engineering, so every gym owner and school principal can run a modern
-            operation without a modern-tech budget.
+            <strong className="text-foreground">
+              Zetabytes Nepal Pvt. Ltd.
+            </strong>{" "}
+            is a Nepal-based technology company developing{" "}
+            <strong className="text-foreground">SHAURYA School</strong> —
+            a modern, all-in-one school operations management platform.
+            We help schools bring their academic, financial, administrative,
+            and operational activities together through one integrated system.
           </p>
         </div>
       </section>
 
+      {/* Our Story */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div className="animate-fade-up">
-            <h2 className="font-heading text-3xl font-bold sm:text-4xl">Our story</h2>
+            <h2 className="font-heading text-3xl font-bold sm:text-4xl">
+              Our story
+            </h2>
+
             <p className="mt-4 text-muted-foreground">
-              We started Zetabytes after seeing gym owners in Kathmandu still running renewals on
-              paper and schools spending weeks preparing marksheets in Excel. We knew the software
-              existed — it was just built for someone else. So we built Zean: fast, affordable and
-              designed around how institutions actually work in Nepal.
+              Schools manage many interconnected responsibilities every day —
+              from student records, attendance, examinations, and fee collection
+              to staff administration, inventory, finance, and reporting.
+              When these activities are managed through disconnected tools
+              and manual processes, maintaining accurate information and
+              coordinating daily operations becomes difficult.
             </p>
+
             <p className="mt-4 text-muted-foreground">
-              Today Zean powers 45+ schools and 1,200+ tracked gym members across cities like
-              Kathmandu, Pokhara, Bharatpur, Butwal and Biratnagar. Every feature is shaped by real
-              feedback from the teams using it.
+              We founded Zetabytes Nepal to address these challenges through
+              practical, locally relevant technology. Our focus is to build
+              software around the real operational needs of Nepali schools,
+              rather than forcing institutions to adapt to complicated systems
+              that do not fit their workflows.
+            </p>
+
+            <p className="mt-4 text-muted-foreground">
+              This vision drives the development of SHAURYA School — a unified
+              platform designed to simplify school management, improve
+              information accessibility, and support better coordination
+              across the institution.
             </p>
           </div>
 
@@ -62,32 +85,39 @@ function AboutPage() {
               {
                 icon: Target,
                 title: "Our mission",
-                body: "Give every Nepali institution modern software that just works.",
+                body: "Make modern, reliable school management technology accessible to educational institutions across Nepal.",
               },
               {
                 icon: Heart,
                 title: "Our values",
-                body: "Honest pricing, fast support, and shipping the boring stuff well.",
+                body: "Customer-focused development, transparency, reliability, and continuous improvement.",
               },
               {
                 icon: Rocket,
                 title: "How we work",
-                body: "Small team, product-led, close to customers — no middlemen.",
+                body: "We build practical technology through modular architecture, thoughtful design, and real operational requirements.",
               },
               {
                 icon: CheckCircle2,
-                title: "Our promise",
-                body: "You go live in weeks with our team beside you the whole way.",
+                title: "Our commitment",
+                body: "Support schools throughout their digital transformation with dependable technology and local assistance.",
               },
             ].map((v) => {
               const Icon = v.icon;
+
               return (
                 <div key={v.title} className="rounded-2xl border bg-card p-5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <div className="mt-3 font-heading text-sm font-semibold">{v.title}</div>
-                  <div className="mt-1 text-sm text-muted-foreground">{v.body}</div>
+
+                  <div className="mt-3 font-heading text-sm font-semibold">
+                    {v.title}
+                  </div>
+
+                  <div className="mt-1 text-sm text-muted-foreground">
+                    {v.body}
+                  </div>
                 </div>
               );
             })}
@@ -95,32 +125,85 @@ function AboutPage() {
         </div>
       </section>
 
+      {/* Platform Overview */}
       <section className="border-y bg-surface py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 sm:grid-cols-3">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="font-heading text-3xl font-bold">
+              One platform for school operations
+            </h2>
+
+            <p className="mt-3 text-muted-foreground">
+              SHAURYA brings essential school management functions together
+              in one connected platform.
+            </p>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { v: "1,200+", l: "Active members tracked" },
-              { v: "45+", l: "Schools across Nepal" },
-              { v: "99.9%", l: "Uptime SLA delivered" },
-            ].map((s) => (
-              <div key={s.l}>
-                <div className="font-heading text-4xl font-bold text-brand">{s.v}</div>
-                <div className="mt-1 text-sm text-muted-foreground">{s.l}</div>
+              {
+                title: "Academic Management",
+                body: "Student records, enrollment, attendance, examinations, and academic activities.",
+              },
+              {
+                title: "Finance & Fees",
+                body: "Fee management, collections, financial records, and reporting.",
+              },
+              {
+                title: "Administration",
+                body: "Staff management, school administration, and institutional workflows.",
+              },
+              {
+                title: "Operations & Reports",
+                body: "Inventory, operational tools, documents, and management insights.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="rounded-2xl border bg-card p-5">
+                <h3 className="font-heading font-semibold">
+                  {item.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {item.body}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Our Vision */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="font-heading text-3xl font-bold sm:text-4xl">
+            Our vision for education technology
+          </h2>
+
+          <p className="mt-5 text-muted-foreground">
+            We believe every school deserves access to technology that makes
+            its work more organized, efficient, and transparent. Our vision
+            is to contribute to a more digitally connected education sector
+            in Nepal by building dependable software that grows with the
+            needs of schools.
+          </p>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="rounded-3xl border bg-brand p-10 text-brand-foreground sm:p-14">
           <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <h2 className="font-heading text-3xl font-bold">Come build with us</h2>
+              <h2 className="font-heading text-3xl font-bold">
+                Let's transform school management together
+              </h2>
+
               <p className="mt-2 text-brand-foreground/85">
-                Want to see how Zean fits your institution? We're always happy to talk.
+                Discover how SHAURYA School can help bring your institution's
+                operations together through one integrated platform.
               </p>
             </div>
+
             <div className="flex flex-wrap gap-3">
               <Button
                 size="lg"
@@ -129,13 +212,14 @@ function AboutPage() {
               >
                 <Link to="/contact">Contact us</Link>
               </Button>
+
               <Button
                 size="lg"
                 variant="outline"
                 className="border-brand-foreground/40 bg-transparent text-brand-foreground hover:bg-brand-foreground/10"
                 asChild
               >
-                <Link to="/products">Explore products</Link>
+                <Link to="/products">Explore SHAURYA</Link>
               </Button>
             </div>
           </div>
@@ -144,3 +228,4 @@ function AboutPage() {
     </>
   );
 }
+

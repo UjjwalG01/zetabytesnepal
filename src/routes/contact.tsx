@@ -51,62 +51,110 @@ function ContactPage() {
     }, 500);
   };
 
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      {/* Header */}
       <div className="mx-auto max-w-2xl text-center">
-        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Contact</div>
-        <h1 className="mt-2 font-heading text-4xl font-bold sm:text-5xl">Let's talk</h1>
+        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+          Contact Us
+        </div>
+
+        <h1 className="mt-2 font-heading text-4xl font-bold sm:text-5xl">
+          Let's build better school operations
+        </h1>
+
         <p className="mt-4 text-muted-foreground">
-          Have a question about Zean, or want a demo tailored to your organization? We usually
-          respond within one business day.
+          Interested in Shaurya School? Have questions about features,
+          pricing, implementation, or support? Get in touch with our team.
+          We'll help you understand how SHAURYA can support your institution.
         </p>
       </div>
 
       <div className="mt-14 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+        {/* Contact Information */}
         <div className="space-y-6">
           <ContactCard
             icon={<Phone className="h-5 w-5" />}
-            title="Call us"
+            title="Call our team"
             body={SITE.phoneDisplay}
             href={`tel:${SITE.phone}`}
           />
+
           <ContactCard
             icon={<Mail className="h-5 w-5" />}
-            title="Email"
+            title="Email us"
             body={SITE.email}
             href={`mailto:${SITE.email}`}
           />
+
           <ContactCard
             icon={<MessageCircle className="h-5 w-5" />}
             title="WhatsApp"
-            body="Chat with sales instantly"
+            body="Chat with our team about SHAURYA School"
             href={`https://wa.me/${SITE.whatsapp}`}
           />
-          <ContactCard icon={<MapPin className="h-5 w-5" />} title="Office" body={SITE.address} />
+
+          <ContactCard
+            icon={<MapPin className="h-5 w-5" />}
+            title="Our office"
+            body={SITE.address}
+          />
+
           <div className="rounded-2xl border bg-card p-5">
-            <div className="font-heading text-sm font-semibold">Follow us</div>
+            <div className="font-heading text-sm font-semibold">
+              Connect with us
+            </div>
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              Follow Zetabytes Nepal for product updates and announcements.
+            </p>
+
             <div className="mt-3">
               <SocialIcons />
             </div>
           </div>
         </div>
 
-        <form onSubmit={onSubmit} className="rounded-2xl border bg-card p-6 sm:p-8 animate-fade-up">
-          <h2 className="font-heading text-xl font-bold">Send us a message</h2>
+        {/* Contact Form */}
+        <form
+          onSubmit={onSubmit}
+          className="animate-fade-up rounded-2xl border bg-card p-6 sm:p-8"
+        >
+          <h2 className="font-heading text-xl font-bold">
+            Request a demo or send an enquiry
+          </h2>
+
           <p className="mt-1 text-sm text-muted-foreground">
-            Fill in the form and we'll continue on WhatsApp for faster replies.
+            Tell us about your school and what you need. Our team will
+            follow up with you through WhatsApp.
           </p>
+
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="name">Your name *</Label>
-              <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your full name"
+              />
             </div>
+
             <div className="space-y-2">
-              <Label htmlFor="org">Organization *</Label>
-              <Input id="org" required value={org} onChange={(e) => setOrg(e.target.value)} />
+              <Label htmlFor="org">School / Institution name *</Label>
+              <Input
+                id="org"
+                required
+                value={org}
+                onChange={(e) => setOrg(e.target.value)}
+                placeholder="Enter your school name"
+              />
             </div>
+
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone *</Label>
+              <Label htmlFor="phone">Contact number *</Label>
               <Input
                 id="phone"
                 required
@@ -115,38 +163,47 @@ function ContactPage() {
                 placeholder="+977 98..."
               />
             </div>
+
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email address</Label>
               <Input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
               />
             </div>
           </div>
+
           <div className="mt-4 space-y-2">
-            <Label htmlFor="msg">Message *</Label>
+            <Label htmlFor="msg">How can we help? *</Label>
             <Textarea
               id="msg"
               required
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tell us about your gym, school or what you're looking to solve..."
+              placeholder="Tell us about your school, the challenges you face, or the SHAURYA features you are interested in..."
             />
           </div>
+
           <Button
             type="submit"
             disabled={sending}
             className="mt-6 w-full bg-brand text-brand-foreground hover:bg-brand/90"
           >
-            {sending ? "Preparing WhatsApp..." : "Send via WhatsApp"}
+            {sending ? "Preparing WhatsApp..." : "Send Enquiry via WhatsApp"}
           </Button>
+
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Your enquiry will be prepared in WhatsApp so you can review
+            and send it directly to our team.
+          </p>
         </form>
       </div>
     </section>
-  );
+  )
 }
 
 function ContactCard({

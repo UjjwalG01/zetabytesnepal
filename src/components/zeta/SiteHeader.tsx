@@ -52,9 +52,8 @@ export function SiteHeader() {
                 <Link
                   key={n.to}
                   to={n.to}
-                  className={`text-sm font-medium transition ${
-                    active ? "text-brand" : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className={`text-sm font-medium transition ${active ? "text-brand" : "text-muted-foreground hover:text-foreground"
+                    }`}
                 >
                   {n.label}
                 </Link>
@@ -141,6 +140,7 @@ function MiniSocials() {
     { href: SITE.social.facebook, label: "Facebook" },
     { href: SITE.social.instagram, label: "Instagram" },
     { href: SITE.social.linkedin, label: "LinkedIn" },
+    { href: SITE.social.twitter, label: "Twitter" },
   ];
   return (
     <div className="flex items-center gap-2">

@@ -16,10 +16,10 @@ export const SITE = {
 } as const;
 
 export const PRODUCTS = [
-  { slug: "zean-school", name: "Shaurya Software", tag: "School Operation Management System" },
-  { slug: "student-portal", name: "Student/Parent App", tag: "Custom Institution Portals" },
-  { slug: "zean-fitness", name: "Zean Fitness", tag: "Gym & Fitness Management" },
-  { slug: "zean-member-app", name: "Zean Member App", tag: "Gym Member App" },
+  { slug: "shaurya-school", name: "Shaurya Software", tag: "School Operation Management System" },
+  // { slug: "student-portal", name: "Student/Parent App", tag: "Custom Institution Portals" },
+  // { slug: "shaurya-mobile", name: "Shaurya Mobile", tag: "Gym & mobile Management" },
+  // { slug: "zean-member-app", name: "Zean Member App", tag: "Gym Member App" },
 ] as const;
 
 export type ProductSlug = (typeof PRODUCTS)[number]["slug"];

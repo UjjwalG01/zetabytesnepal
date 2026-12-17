@@ -7,21 +7,21 @@ export const Route = createFileRoute("/products")({
   component: ProductsLayout,
   head: () => ({
     meta: [
-      { title: "Products — Zean Software Suite | Zetabytes Nepal" },
+      { title: "Products — Zetabytes Software Suite | Zetabytes Nepal" },
       {
         name: "description",
         content:
-          "Explore the Zean Software Suite: Zean Fitness, Zean School, Student Portal and Member App from Zetabytes Nepal.",
+          "Explore the Zetabytes Software Suite: Shaurya Mobile, Shaurya School, Student Portal and Member App from Zetabytes Nepal.",
       },
-      { property: "og:title", content: "Zean Software Suite — Zetabytes Nepal" },
+      { property: "og:title", content: "Zetabytes Software Suite" },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/products` }],
   }),
 });
 
 const ICONS = {
-  "zean-fitness": Dumbbell,
-  "zean-school": GraduationCap,
+  // "shaurya-mobile": Dumbbell,
+  "shaurya-school": GraduationCap,
   "student-portal": Users,
   "zean-member-app": Building2,
 } as const;
@@ -36,7 +36,7 @@ function ProductsLayout() {
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl text-center">
         <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-          Zean Software Suite
+          Zetabytes Software Suite
         </div>
         <h1 className="mt-2 font-heading text-4xl font-bold sm:text-5xl">
           Products built for real Nepali institutions
@@ -81,14 +81,14 @@ function ProductsLayout() {
 
 function productBlurb(slug: string) {
   switch (slug) {
-    case "zean-fitness":
-      return "Members, bookings, biometric attendance, PT sessions, POS and forecasting — everything to run a modern fitness business.";
+    case "shaurya-mobile":
+      return "Members, bookings, biometric attendance, PT sessions, POS and forecasting — everything to run a modern mobile business.";
     case "zean-school":
       return "One system for admissions, attendance, exams, fees, transport and parent communication — modules tailored to your school.";
     case "student-portal":
       return "A branded portal and mobile experience for your institution — configured to your modules, scale and workflows.";
     case "zean-member-app":
-      return "A member-first mobile app with digital passes, class bookings, dues and progress — matched to your Zean Fitness setup.";
+      return "A member-first mobile app with digital passes, class bookings, dues and progress — matched to your Shaurya Mobile setup.";
     default:
       return "";
   }

@@ -3,6 +3,7 @@
 ## Phase 2 Status: **100% Complete**
 
 ### ✅ Phase 2.1: Typography - COMPLETE
+
 - **Font**: Bricolage Grotesque (Google Fonts, weights 400/600/700)
 - **Body font**: Plus Jakarta Sans (Google Fonts)
 - **Design tokens** in `src/styles.css`:
@@ -16,6 +17,7 @@
 - **Custom components**: `.btn-primary`, `.card-enterprise`, `.badge-enterprise`
 
 ### ✅ Phase 2.2: Color Palette - COMPLETE (CSS-Only)
+
 - **CSS custom properties** in `src/styles.css` (immediately usable)
 - **Tailwind config** planned (`tailwind.config.js` optional)
 - Both approaches provide the enterprise palette:
@@ -25,6 +27,7 @@
   - `muted-foreground`: #94a3b8, `accent-foreground`: #ffffff
 
 ### ✅ Phase 2.3: Authentic Visual Assets - COMPLETED
+
 - **`/public/screenshots/`** directory created with placeholder images
 - **Planned screenshot types** (to be captured from running app or designed):
   1. **Dashboard Screenshot** (1200×800): NPR currency (₨), Nepali names, BS/AD date toggle
@@ -36,6 +39,7 @@
   3. Placeholder images ready for actual screenshot capture/replacement
 
 ### ✅ Phase 2.4: Enterprise Layout Grid - COMPLETED
+
 - ✅ Implemented asymmetrical editorial layout with sticky sidebar for product navigation
 - ✅ Main content area uses `grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8` structure
 - ✅ Sticky sidebar for ecosystem/feature navigation (stays visible on scroll within hero section)
@@ -44,6 +48,7 @@
 - ✅ Sidebar navigation links updated with consistent "Zetan" display text
 
 ### ✅ Phase 2.5: Content Refactoring - COMPLETED
+
 - ✅ Added localized social proof section with Nepali context (IRD tax compliance, eSewa/Khalti SMS, local support)
 - ✅ Refactored product overview with concrete metrics and localized context
 - ✅ Added trust anchors: data privacy, local server options, on-site training SLA
@@ -51,8 +56,9 @@
 - ✅ Imported Clock icon from lucide-react for social proof section
 
 ### ✅ Phase 2.6: SEO & Performance - COMPLETED
+
 - ✅ Added Organization JSON-LD schema for Zetabytes Nepal Pvt. Ltd. in `src/routes/index.tsx`
-- ✅ Added SoftwareApplication schema for Zean School and Zean Fitness in `src/routes/index.tsx`
+- ✅ Added SoftwareApplication schema for Shaurya School and Shaurya Mobile in `src/routes/index.tsx`
 - ✅ Added keywords meta tag with localized SEO keywords in `src/routes/index.tsx`
 - ✅ Updated `src/routes/about-us.tsx` with og:image, og:description, and canonical link
 - ✅ Updated `src/routes/pricing.tsx` with og:image, og:description, and canonical link
@@ -61,6 +67,7 @@
 - ✅ All routes have proper meta tags for SEO validation
 
 ### ✅ Phase 2.7: Claude Skills - COMPLETED
+
 - ✅ Created `claude.md` at project root with copywriting guidelines (forbidden words, required patterns, color token usage)
 - ✅ Developed `.claude/skills/seo-validator/` - scans routes for missing meta tags, JSON-LD, heading hierarchy
 - ✅ Developed `.claude/skills/ui-brand-checker/` - audits components for generic AI design tropes, validates color palette
@@ -71,6 +78,7 @@
 **Overall Phase 2 Progress**: **100% complete**
 
 ### ✅ Phase 3: Content Strategy & Copywriting Refactoring - COMPLETED
+
 - ✅ Refactored `src/routes/products.tsx` with concrete NPR metrics and Nepali context (eSewa, Khalti, IRD, Kathmandu references, 30% faster fee collection metric)
 - ✅ Refactored `src/routes/pricing.tsx` with NPR currency formatting (Rs.), eSewa/Khalti payment integration, IRD-compliant invoicing, Kathmandu office contact, BS/AD date format, concrete price points (₹899-₹5880)
 - ✅ Refactored `src/routes/products.$slug.tsx` with Nepali business context throughout: IRD tax invoices, eSewa/Khalti payment links, BS/AD date-stamped reports, Nepali data protection guidelines, concrete feature descriptions with Nepali institution realities
@@ -79,15 +87,18 @@
 ## 🎉 All Phases Complete - 100%
 
 ### Phase 1: Brand Architecture
+
 - Repo shifted from product-specific to company-first brand architecture
-- "Zean" → "Zetabytes Nepal" display text while preserving URL slugs (zean-fitness, zean-school, zean-member-app)
+- "Zean" → "Zetabytes Nepal" display text while preserving URL slugs (shaurya-mobile, zean-school, zean-member-app)
 - 5-phase plan established
 
 ### Phase 2: Visual Design & UI/UX Upgrade
+
 - 100% complete (all 7 sub-phases)
 - Typography, color palette, visual assets, layout grid, content refactoring, SEO & performance, Claude skills
 
 ### Phase 3: Content Strategy & Copywriting Refactoring
+
 - 100% complete
 - Concrete NPR metrics throughout all product pages
 - Localized Nepali context (IRD, eSewa, Khalti, Kathmandu)

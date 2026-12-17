@@ -1,6 +1,6 @@
 # Zean Site
 
-A modern SaaS management platform built for Nepali institutions — gyms, schools, and wellness studios. The platform includes four products: Zean Fitness, Zean School, Student Portal, and Zean Member App.
+A modern SaaS management platform built for Nepali institutions — gyms, schools, and wellness studios. The platform includes four products: Shaurya Mobile, Shaurya School, Student Portal, and Zean Member App.
 
 This is a pure React SPA built with Vite and TanStack Router. The static build outputs to `dist/` and can be deployed to any static web hosting (cPanel, Netlify, Vercel, etc.).
 
@@ -10,7 +10,8 @@ Visit the application at the development URL or build and deploy the static file
 
 ## Features
 
-### Zean Fitness
+### Shaurya Mobile
+
 - Member management (profiles, plans, renewals, family/corporate accounts)
 - Biometric attendance (fingerprint, RFID, QR check-ins with real-time gates)
 - Class & PT bookings (recurring schedules, waitlists, self-booking portal)
@@ -18,7 +19,8 @@ Visit the application at the development URL or build and deploy the static file
 - Reports & Forecast (churn, retention, LTV, revenue forecasts)
 - Staff & Payroll (rosters, PT commissions, attendance-linked payroll)
 
-### Zean School
+### Shaurya School
+
 - Student information (admissions, sections, guardians, document vault)
 - Attendance (class & subject attendance with parent SMS alerts)
 - Exams & Grading (custom marking schemes, marksheets, GPAs)
@@ -27,10 +29,12 @@ Visit the application at the development URL or build and deploy the static file
 - Transport & Library (routes, GPS tracking, library issue/return, fines)
 
 ### Student Portal
+
 - Branded web + mobile portal for students and parents
 - Configured to your modules, scale and workflows
 
 ### Zean Member App
+
 - Branded member app with digital passes
 - Class bookings (see schedules, book classes, manage waitlists)
 - Digital membership (digital pass, QR entry, profile management)
@@ -74,31 +78,32 @@ src/
 
 ### Key Route Definitions
 
-| Route | Path | Description |
-|-------|------|-------------|
-| `/` | `/` | Home page with hero, stats, product overview |
-| `/about-us` | `/about-us` | About page with story, mission, values |
-| `/products` | `/products` | Products listing with blurbs |
-| `/products/$slug` | `/products/:slug` | Product detail pages |
-| `/pricing` | `/pricing` | Pricing plans (monthly/yearly) |
-| `/contact` | `/contact` | Contact form with WhatsApp integration |
+| Route             | Path              | Description                                  |
+| ----------------- | ----------------- | -------------------------------------------- |
+| `/`               | `/`               | Home page with hero, stats, product overview |
+| `/about-us`       | `/about-us`       | About page with story, mission, values       |
+| `/products`       | `/products`       | Products listing with blurbs                 |
+| `/products/$slug` | `/products/:slug` | Product detail pages                         |
+| `/pricing`        | `/pricing`        | Pricing plans (monthly/yearly)               |
+| `/contact`        | `/contact`        | Contact form with WhatsApp integration       |
 
 ## Available Scripts
 
-| Script | Description |
-|--------|-------------|
-| `dev` | Start development server at `http://localhost:8080` |
-| `build` | Build production static bundle to `dist/` |
-| `build:dev` | Build development mode |
-| `preview` | Preview production build at `http://localhost:8080` |
-| `lint` | Run ESLint |
-| `format` | Format with Prettier |
+| Script      | Description                                         |
+| ----------- | --------------------------------------------------- |
+| `dev`       | Start development server at `http://localhost:8080` |
+| `build`     | Build production static bundle to `dist/`           |
+| `build:dev` | Build development mode                              |
+| `preview`   | Preview production build at `http://localhost:8080` |
+| `lint`      | Run ESLint                                          |
+| `format`    | Format with Prettier                                |
 
 ## Deployment
 
 The app is a pure React SPA. Run `npm run build` to generate a static bundle in `dist/`. This can be deployed to any static hosting service.
 
 **For cPanel deployment:**
+
 1. Run `npm run build`
 2. Upload the `dist/` contents to `public_html/` on your cPanel
 3. Ensure `.htaccess` is also in `public_html/` (already included in the project)

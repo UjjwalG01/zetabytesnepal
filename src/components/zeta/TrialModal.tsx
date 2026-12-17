@@ -25,14 +25,14 @@ import { PRODUCTS, SITE, type ProductSlug } from "@/lib/site";
 import { useTrial } from "@/lib/trial-context";
 
 const PLAN_OPTIONS: Record<ProductSlug, string[]> = {
-  "zean-fitness": ["Basic (up to 500 members)", "Premium (unlimited, biometric access)"],
-  "zean-school": [
+  // "shaurya-mobile": ["Basic (up to 500 members)", "Premium (unlimited, biometric access)"],
+  "shaurya-school": [
     "Basic (up to 300 students)",
     "Standard (up to 1,000 students)",
     "Premium (unlimited, multi-branch)",
   ],
-  "student-portal": [],
-  "zean-member-app": ["Standard member app", "Digital Pass"],
+  // "student-portal": [],
+  // "shaurya-member-app": ["Standard member app", "Digital Pass"],
 };
 
 const WHATSAPP_NUMBER = SITE.phone;
@@ -66,7 +66,7 @@ export function TrialModal() {
   const { open, prefill, closeTrial } = useTrial();
 
   const [step, setStep] = useState(1);
-  const [product, setProduct] = useState<ProductSlug>(prefill.productSlug ?? "zean-fitness");
+  const [product, setProduct] = useState<ProductSlug>(prefill.productSlug ?? "shaurya-school");
   const [plan, setPlan] = useState<string>("");
   const [details, setDetails] = useState("");
   const [company, setCompany] = useState("");
@@ -78,14 +78,14 @@ export function TrialModal() {
   const [submitted, setSubmitted] = useState<null | { url: string; summary: string }>(null);
 
   const planOptions = PLAN_OPTIONS[product];
-  const needsFreeText = product === "student-portal";
+  const needsFreeText = product === "shaurya-school";
 
   useEffect(() => {
     if (open) {
       setStep(1);
       setSubmitted(null);
       setErrors({});
-      setProduct(prefill.productSlug ?? "zean-fitness");
+      setProduct(prefill.productSlug ?? "shaurya-school");
       setPlan(prefill.planLabel ?? "");
       setDetails("");
     }
@@ -224,7 +224,7 @@ export function TrialModal() {
                       id="company"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Peak Fitness Kathmandu"
+                      placeholder="Peak mobile Kathmandu"
                       aria-invalid={!!errors.company}
                     />
                     {errors.company && <FieldError msg={errors.company} />}

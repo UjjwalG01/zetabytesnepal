@@ -75,12 +75,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       {
-        title: "Zetabytes Nepal — Smart Management SaaS for Fitness & Education",
+        title: "Zetabytes Nepal - Smart Management SaaS for mobile & Education",
       },
       {
         name: "description",
         content:
-          "Zetabytes Nepal builds Zean Fitness and Zean School — modern SaaS management systems for gyms, wellness studios, and schools across Nepal.",
+          "Zetabytes Nepal builds SHAURYA School - a modern, all-in-one SaaS school management system that streamlines academic, financial, administrative, and operational management for schools across Nepal.",
       },
     ],
   }),
