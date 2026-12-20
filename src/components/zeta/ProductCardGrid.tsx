@@ -162,12 +162,12 @@ function ZetaProductCard({
       }}
       transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
       onClick={handleOpen}
-      className="group relative flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#3D3AE5]/50 hover:shadow-[0_18px_40px_-20px_rgba(30,27,132,0.22)]"
+      className="group relative flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#0D9488]/50 hover:shadow-[0_18px_40px_-20px_rgba(14,38,43,0.22)]"
     >
       {/* Top Architectural Index Row */}
       <div>
-        <div className="flex items-center justify-between pb-4">
-          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#3D3AE5]">
+        <div className="flex items-center justify-between pb-3">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#0D9488]">
             {spec.code}
           </span>
           <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">
@@ -176,7 +176,7 @@ function ZetaProductCard({
         </div>
 
         {/* Inset Framed Domain-Native Micro-UI Preview */}
-        <div className="relative h-36 w-full overflow-hidden rounded-xl border border-slate-200/80 bg-[#F6F7FB]">
+        <div className="relative h-32 w-full overflow-hidden rounded-xl border border-slate-200/80 bg-[#F6F7FB]">
           {coverImageUrl ? (
             <img
               src={coverImageUrl}
@@ -189,15 +189,15 @@ function ZetaProductCard({
         </div>
 
         {/* Title & Concise Narrative */}
-        <h3 className="mt-5 font-heading text-[19px] font-bold tracking-tight text-[#0D0E12] transition-colors group-hover:text-[#3D3AE5]">
+        <h3 className="mt-4 font-heading text-[18px] font-bold tracking-tight text-[#0D0E12] transition-colors group-hover:text-[#0D9488]">
           {name}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-500">
+        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-500">
           {tagline}
         </p>
 
         {/* Minimal Spec Line (No pill clutter) */}
-        <div className="mt-4 flex items-center gap-2 font-mono text-[10.5px] text-slate-500">
+        <div className="mt-3 flex items-center gap-2 font-mono text-[10.5px] text-slate-500">
           <span className="truncate">{spec.specs[0]}</span>
           <span className="text-slate-300" aria-hidden>
             |
@@ -207,9 +207,9 @@ function ZetaProductCard({
       </div>
 
       {/* Bottom Price + Circular Action Button */}
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
         <span className="font-mono text-[11.5px] font-medium text-slate-700">{priceHint}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-200 group-hover:border-[#3D3AE5] group-hover:bg-[#3D3AE5] group-hover:text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-200 group-hover:border-[#0E262B] group-hover:bg-[#0E262B] group-hover:text-white">
           <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>

@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -28,12 +28,11 @@ import { DashboardMockup } from "@/components/zeta/DashboardMockup";
 export const Route = createFileRoute("/products/$slug")({
   component: ProductDetailPage,
   loader: ({ params }) => {
-    const product = PRODUCTS.find((p) => p.slug === params.slug);
-    if (!product) throw notFound();
-    return { product };
+    const product = PRODUCTS.find((p) => p.slug === params.slug) ?? null;
+    return { slug: params.slug, fallbackProduct: product };
   },
   head: ({ loaderData, params }) => {
-    const name = loaderData?.product.name ?? "Product";
+    const name = loaderData?.fallbackProduct?.name ?? params.slug.replace(/-/g, " ");
     return {
       meta: [
         { title: `${name} — Zetabytes Nepal` },
@@ -212,13 +211,69 @@ const STORIES: Record<ProductSlug, ProductStory> = {
 };
 
 function ProductDetailPage() {
-  const { product } = Route.useLoaderData();
+  const { slug: routeSlug, fallbackProduct } = Route.useLoaderData();
   const { openTrial } = useTrial();
-  const { data: cms } = useCmsBootstrap();
+  const { data: cms, isLoading } = useCmsBootstrap();
+
+  const cmsProduct = cms?.products.find((p) => p.slug === routeSlug);
+  const product = fallbackProduct ?? (cmsProduct
+    ? {
+        slug: cmsProduct.slug as ProductSlug,
+        code: cmsProduct.code,
+        name: cmsProduct.name,
+        category: cmsProduct.category,
+        tag: cmsProduct.tag,
+        short: cmsProduct.short_desc,
+        highlights: cmsProduct.highlights ?? [],
+        startingPrice: cmsProduct.starting_price_label || "Custom NPR Quote",
+      }
+    : null);
+
+  if (!product) {
+    if (isLoading) {
+      return (
+        <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted-foreground">
+          Loading product…
+        </div>
+      );
+    }
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+        <h1 className="font-heading text-2xl font-bold">Product not found</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This product may have been removed or unpublished.
+        </p>
+        <Link to="/products" className="mt-5 text-sm font-semibold text-brand hover:underline">
+          ← Browse all products
+        </Link>
+      </div>
+    );
+  }
 
   const slug = product.slug as ProductSlug;
-  const cmsProduct = cms?.products.find((p) => p.slug === slug);
-  const story = STORIES[slug];
+  const knownStory = STORIES[slug as keyof typeof STORIES];
+  const story = knownStory ?? {
+    eyebrow: (cmsProduct?.category || "ZEAN SOFTWARE").toUpperCase(),
+    heroSub1: cmsProduct?.hero_subtitle || cmsProduct?.short_desc || product.tag,
+    heroSub2: cmsProduct?.tag || "Engineered in Kathmandu with local NPR billing and on-site onboarding.",
+    capabilitiesHeadline: "Core Modules & Capabilities",
+    workflowTitle: cmsProduct?.hero_title || `Built for ${product.name}`,
+    workflowDesc:
+      cmsProduct?.hero_subtitle ||
+      "Configured to your organization's workflow with Nepali support, local payment gateways, and fast onboarding.",
+    workflowSteps: (cmsProduct?.highlights?.length
+      ? cmsProduct.highlights
+      : ["Onboarding", "Daily Ops", "NPR Billing", "Live Reports"]
+    ).slice(0, 4),
+    builtForTitle: `Built for Teams Using ${product.name}`,
+    builtForDesc: cmsProduct?.short_desc || product.tag,
+    heroGradient:
+      cmsProduct?.vertical === "education"
+        ? "linear-gradient(125deg, #1E1B4B 0%, #3730A3 52%, #4F46E5 100%)"
+        : "linear-gradient(125deg, #0F172A 0%, #1E293B 50%, #3D3AE5 100%)",
+    workflowGradient: "linear-gradient(125deg, #0D0E12 0%, #1E1B4B 58%, #3D3AE5 100%)",
+    modules: [],
+  };
 
   const title = cmsProduct?.name ?? product.name;
   const heroSub1 = cmsProduct?.hero_subtitle ?? story.heroSub1;

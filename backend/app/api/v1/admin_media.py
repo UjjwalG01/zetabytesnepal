@@ -17,7 +17,10 @@ ALLOWED_MIME_TYPES = {
     "image/jpeg": ".jpg",
     "image/webp": ".webp",
     "image/svg+xml": ".svg",
+    "video/mp4": ".mp4",
+    "video/webm": ".webm",
 }
+MAX_VIDEO_UPLOAD_MB = 25
 
 
 @router.get("", response_model=list[MediaAssetOut])
@@ -40,15 +43,17 @@ async def upload_media(
     if content_type not in ALLOWED_MIME_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unsupported file type. Allowed: PNG, JPEG, WebP, SVG.",
+            detail="Unsupported file type. Allowed: PNG, JPEG, WebP, SVG, MP4, WebM.",
         )
 
     data = await file.read()
-    max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
+    is_video = content_type.startswith("video/")
+    limit_mb = MAX_VIDEO_UPLOAD_MB if is_video else settings.MAX_UPLOAD_MB
+    max_bytes = limit_mb * 1024 * 1024
     if len(data) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File exceeds {settings.MAX_UPLOAD_MB} MB limit.",
+            detail=f"File exceeds {limit_mb} MB limit.",
         )
 
     ext = ALLOWED_MIME_TYPES[content_type]

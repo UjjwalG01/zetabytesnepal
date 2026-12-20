@@ -14,8 +14,23 @@ import { TrialProvider } from "@/lib/trial-context";
 import { ProductTransitionProvider } from "@/lib/product-transition";
 import { TrialModal } from "@/components/zeta/TrialModal";
 import { Toaster } from "@/components/ui/sonner";
+import { isCurrentCmsPath } from "@/lib/cms-path";
 
 function NotFoundComponent() {
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const shouldRedirectHome = pathname.startsWith("/admin") || pathname.startsWith("/zb-");
+
+  useEffect(() => {
+    if (shouldRedirectHome) {
+      void router.navigate({ to: "/", replace: true });
+    }
+  }, [router, shouldRedirectHome]);
+
+  if (shouldRedirectHome) {
+    return null;
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -76,12 +91,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       {
-        title: "Zetabytes Nepal — Smart Management SaaS for Fitness & Education",
+        title: "Zetabytes Nepal — Software Engineering & Enterprise SaaS",
       },
       {
         name: "description",
         content:
-          "Zetabytes Nepal builds Zean Fitness and Zean School — modern SaaS management systems for gyms, wellness studios, and schools across Nepal.",
+          "Zetabytes Nepal engineers dependable cloud platforms, SaaS products, and custom digital systems for modern organizations across Nepal.",
       },
     ],
   }),
@@ -129,7 +144,7 @@ function DocumentHeadSync() {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isAdmin = pathname.startsWith("/admin");
+  const isAdmin = isCurrentCmsPath(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -88,6 +88,7 @@ export interface SiteSettingsDTO {
   hero_title: string;
   hero_emphasis: string;
   hero_subtitle: string;
+  hero_video_url?: string | null;
   hero_checks: string[];
   stats: SiteStat[];
   cta_eyebrow: string;
@@ -191,6 +192,24 @@ export interface PostDTO {
 
 export type LeadStatus = "new" | "contacted" | "demo_scheduled" | "won" | "archived";
 
+export interface LeadReplyDTO {
+  id: number;
+  lead_id: number;
+  channel: "email" | "whatsapp" | "note";
+  subject: string | null;
+  body: string;
+  sent_by: string;
+  delivery_status: "sent" | "logged" | "failed";
+  error_detail: string | null;
+  created_at: string;
+}
+
+export interface LeadReplyResponse {
+  reply: LeadReplyDTO;
+  whatsapp_url: string | null;
+  mailto_url: string | null;
+}
+
 export interface LeadDTO {
   id: number;
   source: "trial" | "contact";
@@ -204,8 +223,30 @@ export interface LeadDTO {
   message: string | null;
   status: LeadStatus;
   internal_notes: string | null;
+  replies: LeadReplyDTO[];
   created_at: string;
   updated_at: string;
+}
+
+export interface TeamMemberDTO {
+  id: number;
+  name: string;
+  role: string;
+  department: string;
+  bio: string;
+  photo_url: string | null;
+  linkedin_url: string | null;
+  email: string | null;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export interface FaqItemDTO {
+  id: number;
+  question: string;
+  answer: string;
+  sort_order: number;
+  is_published: boolean;
 }
 
 export interface MediaAssetDTO {
@@ -223,6 +264,8 @@ export interface PublicBootstrapDTO {
   products: ProductDTO[];
   testimonials: TestimonialDTO[];
   clients: ClientLogoDTO[];
+  team?: TeamMemberDTO[];
+  faqs?: FaqItemDTO[];
 }
 
 export interface PublicLeadResponse {

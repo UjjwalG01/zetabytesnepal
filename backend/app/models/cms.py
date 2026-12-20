@@ -46,6 +46,7 @@ class SiteSetting(TimestampMixin, Base):
     hero_title: Mapped[str] = mapped_column(String(255), nullable=False)
     hero_emphasis: Mapped[str] = mapped_column(String(160), nullable=False)
     hero_subtitle: Mapped[str] = mapped_column(Text, nullable=False)
+    hero_video_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     hero_checks: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     stats: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
 
@@ -191,6 +192,54 @@ class Lead(TimestampMixin, Base):
     message: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="new", index=True, nullable=False)
     internal_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    replies: Mapped[list["LeadReply"]] = relationship(
+        back_populates="lead",
+        cascade="all, delete-orphan",
+        order_by="LeadReply.created_at.desc()",
+    )
+
+
+class LeadReply(TimestampMixin, Base):
+    __tablename__ = "lead_replies"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    lead_id: Mapped[int] = mapped_column(
+        ForeignKey("leads.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    channel: Mapped[str] = mapped_column(String(24), default="email", nullable=False)  # email | whatsapp | note
+    subject: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    sent_by: Mapped[str] = mapped_column(String(160), default="Admin", nullable=False)
+    delivery_status: Mapped[str] = mapped_column(String(24), default="logged", nullable=False)  # sent | logged | failed
+    error_detail: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    lead: Mapped["Lead"] = relationship(back_populates="replies")
+
+
+class TeamMember(TimestampMixin, Base):
+    __tablename__ = "team_members"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(140), nullable=False)
+    role: Mapped[str] = mapped_column(String(160), nullable=False)
+    department: Mapped[str] = mapped_column(String(100), default="Engineering", nullable=False)
+    bio: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    linkedin_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+
+class FaqItem(TimestampMixin, Base):
+    __tablename__ = "faq_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    question: Mapped[str] = mapped_column(String(300), nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 
 class MediaAsset(TimestampMixin, Base):

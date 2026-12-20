@@ -6,15 +6,17 @@ from sqlalchemy.orm import selectinload
 
 from app.core.rate_limit import lead_rate_limiter
 from app.db.session import get_db
-from app.models.cms import ClientLogo, Lead, Post, Product, SiteSetting, Testimonial
+from app.models.cms import ClientLogo, FaqItem, Lead, Post, Product, SiteSetting, TeamMember, Testimonial
 from app.schemas.cms import (
     ClientLogoOut,
+    FaqItemOut,
     PostOut,
     ProductOut,
     PublicBootstrapOut,
     PublicLeadCreate,
     PublicLeadResponse,
     SiteSettingOut,
+    TeamMemberOut,
     TestimonialOut,
 )
 
@@ -51,12 +53,24 @@ async def get_bootstrap(db: AsyncSession = Depends(get_db)) -> PublicBootstrapOu
         .where(ClientLogo.is_published.is_(True))
         .order_by(ClientLogo.sort_order.asc(), ClientLogo.id.asc())
     )
+    team_res = await db.execute(
+        select(TeamMember)
+        .where(TeamMember.is_published.is_(True))
+        .order_by(TeamMember.sort_order.asc(), TeamMember.id.asc())
+    )
+    faq_res = await db.execute(
+        select(FaqItem)
+        .where(FaqItem.is_published.is_(True))
+        .order_by(FaqItem.sort_order.asc(), FaqItem.id.asc())
+    )
 
     return PublicBootstrapOut(
         settings=SiteSettingOut.model_validate(site_settings),
         products=[ProductOut.model_validate(p) for p in products],
         testimonials=[TestimonialOut.model_validate(t) for t in test_res.scalars().all()],
         clients=[ClientLogoOut.model_validate(c) for c in clients_res.scalars().all()],
+        team=[TeamMemberOut.model_validate(m) for m in team_res.scalars().all()],
+        faqs=[FaqItemOut.model_validate(f) for f in faq_res.scalars().all()],
     )
 
 
@@ -149,7 +163,8 @@ async def submit_lead(
     if lead.message:
         lines.append(f"• *Message:* {lead.message}")
 
-    whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote('\n'.join(lines))}"
+    message_text = "\n".join(lines)
+    whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote(message_text)}"
     summary = f"Saved inquiry #ZB-{lead.id} for {lead.organization}."
 
     return PublicLeadResponse(

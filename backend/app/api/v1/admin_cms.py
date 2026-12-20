@@ -8,17 +8,21 @@ from app.api.deps import require_admin
 from app.db.session import get_db
 from app.models.cms import (
     ClientLogo,
+    FaqItem,
     Post,
     PricingPlan,
     Product,
     ProductModule,
     SiteSetting,
+    TeamMember,
     Testimonial,
     User,
 )
 from app.schemas.cms import (
     ClientLogoBase,
     ClientLogoOut,
+    FaqItemBase,
+    FaqItemOut,
     PostBase,
     PostOut,
     PricingPlanBase,
@@ -31,6 +35,8 @@ from app.schemas.cms import (
     ProductUpdate,
     SiteSettingBase,
     SiteSettingOut,
+    TeamMemberBase,
+    TeamMemberOut,
     TestimonialBase,
     TestimonialOut,
 )
@@ -416,5 +422,115 @@ async def delete_post(
     row = res.scalar_one_or_none()
     if row is None:
         raise HTTPException(status_code=404, detail="Post not found")
+    await db.delete(row)
+    await db.commit()
+
+
+# ---------- Team Members ----------
+@router.get("/team", response_model=list[TeamMemberOut])
+async def list_team(
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> list[TeamMemberOut]:
+    res = await db.execute(select(TeamMember).order_by(TeamMember.sort_order.asc(), TeamMember.id.asc()))
+    return [TeamMemberOut.model_validate(m) for m in res.scalars().all()]
+
+
+@router.post("/team", response_model=TeamMemberOut, status_code=201)
+async def create_team_member(
+    payload: TeamMemberBase,
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> TeamMemberOut:
+    row = TeamMember(**payload.model_dump())
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return TeamMemberOut.model_validate(row)
+
+
+@router.put("/team/{member_id}", response_model=TeamMemberOut)
+async def update_team_member(
+    member_id: int,
+    payload: TeamMemberBase,
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> TeamMemberOut:
+    res = await db.execute(select(TeamMember).where(TeamMember.id == member_id))
+    row = res.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Team member not found")
+    for k, v in payload.model_dump().items():
+        setattr(row, k, v)
+    await db.commit()
+    await db.refresh(row)
+    return TeamMemberOut.model_validate(row)
+
+
+@router.delete("/team/{member_id}", status_code=204)
+async def delete_team_member(
+    member_id: int,
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    res = await db.execute(select(TeamMember).where(TeamMember.id == member_id))
+    row = res.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Team member not found")
+    await db.delete(row)
+    await db.commit()
+
+
+# ---------- FAQs ----------
+@router.get("/faqs", response_model=list[FaqItemOut])
+async def list_faqs(
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> list[FaqItemOut]:
+    res = await db.execute(select(FaqItem).order_by(FaqItem.sort_order.asc(), FaqItem.id.asc()))
+    return [FaqItemOut.model_validate(f) for f in res.scalars().all()]
+
+
+@router.post("/faqs", response_model=FaqItemOut, status_code=201)
+async def create_faq(
+    payload: FaqItemBase,
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> FaqItemOut:
+    row = FaqItem(**payload.model_dump())
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return FaqItemOut.model_validate(row)
+
+
+@router.put("/faqs/{faq_id}", response_model=FaqItemOut)
+async def update_faq(
+    faq_id: int,
+    payload: FaqItemBase,
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> FaqItemOut:
+    res = await db.execute(select(FaqItem).where(FaqItem.id == faq_id))
+    row = res.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(status_code=404, detail="FAQ not found")
+    for k, v in payload.model_dump().items():
+        setattr(row, k, v)
+    await db.commit()
+    await db.refresh(row)
+    return FaqItemOut.model_validate(row)
+
+
+@router.delete("/faqs/{faq_id}", status_code=204)
+async def delete_faq(
+    faq_id: int,
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    res = await db.execute(select(FaqItem).where(FaqItem.id == faq_id))
+    row = res.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(status_code=404, detail="FAQ not found")
     await db.delete(row)
     await db.commit()

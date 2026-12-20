@@ -1,14 +1,26 @@
+import asyncio
 import csv
+from email.message import EmailMessage
 import io
+import smtplib
+from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.api.deps import require_admin
+from app.core.config import settings
 from app.db.session import get_db
-from app.models.cms import Lead, User
-from app.schemas.cms import LeadOut, LeadUpdate
+from app.models.cms import Lead, LeadReply, User
+from app.schemas.cms import (
+    LeadOut,
+    LeadReplyCreate,
+    LeadReplyOut,
+    LeadReplyResponse,
+    LeadUpdate,
+)
 
 router = APIRouter(prefix="/admin/leads", tags=["admin-leads"])
 
@@ -20,14 +32,14 @@ async def list_leads(
     _: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ) -> list[LeadOut]:
-    stmt = select(Lead)
+    stmt = select(Lead).options(selectinload(Lead.replies))
     if status:
         stmt = stmt.where(Lead.status == status)
     if source:
         stmt = stmt.where(Lead.source == source)
     stmt = stmt.order_by(Lead.created_at.desc())
     res = await db.execute(stmt)
-    return [LeadOut.model_validate(item) for item in res.scalars().all()]
+    return [LeadOut.model_validate(item) for item in res.scalars().unique().all()]
 
 
 @router.patch("/{lead_id}", response_model=LeadOut)
@@ -37,15 +49,88 @@ async def update_lead(
     _: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ) -> LeadOut:
-    res = await db.execute(select(Lead).where(Lead.id == lead_id))
+    res = await db.execute(select(Lead).options(selectinload(Lead.replies)).where(Lead.id == lead_id))
     lead = res.scalar_one_or_none()
     if lead is None:
         raise HTTPException(status_code=404, detail="Lead not found")
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(lead, k, v)
     await db.commit()
-    await db.refresh(lead)
-    return LeadOut.model_validate(lead)
+    res = await db.execute(select(Lead).options(selectinload(Lead.replies)).where(Lead.id == lead_id))
+    return LeadOut.model_validate(res.scalar_one())
+
+
+def _send_smtp_email(to_email: str, subject: str, body: str) -> None:
+    msg = EmailMessage()
+    sender = settings.SMTP_FROM_EMAIL or settings.SMTP_USER or settings.SEED_ADMIN_EMAIL
+    msg["From"] = sender
+    msg["To"] = to_email
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
+        if settings.SMTP_USE_TLS:
+            server.starttls()
+        if settings.SMTP_USER and settings.SMTP_PASSWORD:
+            server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+        server.send_message(msg)
+
+
+@router.post("/{lead_id}/replies", response_model=LeadReplyResponse, status_code=201)
+async def reply_to_lead(
+    lead_id: int,
+    payload: LeadReplyCreate,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> LeadReplyResponse:
+    res = await db.execute(select(Lead).where(Lead.id == lead_id))
+    lead = res.scalar_one_or_none()
+    if lead is None:
+        raise HTTPException(status_code=404, detail="Lead not found")
+
+    delivery_status = "logged"
+    error_detail: str | None = None
+    whatsapp_url: str | None = None
+    mailto_url: str | None = None
+    subject = payload.subject or f"Re: Your inquiry with Zetabytes Nepal (#ZB-{lead.id})"
+
+    if payload.channel == "email":
+        if not lead.email:
+            raise HTTPException(status_code=400, detail="This lead does not have an email address")
+        mailto_url = f"mailto:{lead.email}?subject={quote(subject)}&body={quote(payload.body)}"
+        if settings.SMTP_HOST:
+            try:
+                await asyncio.to_thread(_send_smtp_email, lead.email, subject, payload.body)
+                delivery_status = "sent"
+            except Exception as exc:
+                delivery_status = "failed"
+                error_detail = str(exc)[:450]
+    elif payload.channel == "whatsapp":
+        digits = "".join(ch for ch in lead.phone if ch.isdigit())
+        if len(digits) == 10 and digits.startswith("9"):
+            digits = f"977{digits}"
+        whatsapp_url = f"https://wa.me/{digits}?text={quote(payload.body)}"
+
+    reply = LeadReply(
+        lead_id=lead.id,
+        channel=payload.channel,
+        subject=subject if payload.channel == "email" else None,
+        body=payload.body.strip(),
+        sent_by=admin.full_name or admin.email,
+        delivery_status=delivery_status,
+        error_detail=error_detail,
+    )
+    db.add(reply)
+    if payload.channel in ("email", "whatsapp") and lead.status == "new":
+        lead.status = "contacted"
+    await db.commit()
+    await db.refresh(reply)
+
+    return LeadReplyResponse(
+        reply=LeadReplyOut.model_validate(reply),
+        whatsapp_url=whatsapp_url,
+        mailto_url=mailto_url,
+    )
 
 
 @router.delete("/{lead_id}", status_code=204)

@@ -8,6 +8,7 @@ from app.db.base import Base
 from app.db.session import AsyncSessionLocal, engine
 from app.models.cms import (
     ClientLogo,
+    FaqItem,
     PricingPlan,
     Product,
     ProductModule,
@@ -53,30 +54,30 @@ async def seed_database(db: AsyncSession) -> None:
                     "twitter": "https://www.x.com/",
                 },
                 announcement_bar=None,
-                hero_eyebrow="Engineered in Kathmandu · NPR Billing",
-                hero_title="Operational software for Nepal’s",
-                hero_emphasis="gyms & schools.",
-                hero_subtitle="Replace paper registers and scattered Excel sheets with Zean Fitness and Zean School — unified attendance, eSewa/Khalti billing, and mobile portals backed by local support.",
+                hero_eyebrow="Kathmandu Software Engineering · Enterprise SaaS",
+                hero_title="Software engineering built for",
+                hero_emphasis="modern organizations.",
+                hero_subtitle="Zetabytes Nepal builds scalable cloud platforms, enterprise SaaS, and custom digital products engineered in Kathmandu for growing businesses and institutions.",
                 hero_checks=[
-                    "No credit card required",
-                    "Free Excel data migration",
-                    "On-site Kathmandu onboarding",
+                    "Dedicated engineering team",
+                    "Transparent NPR pricing",
+                    "End-to-end onboarding & support",
                 ],
                 stats=[
-                    {"label": "Tracked Members", "value": 1200, "suffix": "+", "sub": "Active gym & club profiles"},
-                    {"label": "Institutions", "value": 45, "suffix": "+", "sub": "Schools in Kathmandu & Pokhara"},
-                    {"label": "Footprint", "value": 18, "suffix": "", "sub": "Cities served across Nepal"},
-                    {"label": "Reliability", "value": 99.9, "suffix": "%", "decimals": 1, "sub": "Platform uptime SLA"},
+                    {"label": "Active Organizations", "value": 45, "suffix": "+", "sub": "Businesses & institutions served"},
+                    {"label": "Daily Active Users", "value": 1200, "suffix": "+", "sub": "Across web & mobile platforms"},
+                    {"label": "Cities Reached", "value": 18, "suffix": "", "sub": "Deployed across Nepal"},
+                    {"label": "Platform Uptime", "value": 99.9, "suffix": "%", "decimals": 1, "sub": "Cloud infrastructure SLA"},
                 ],
-                cta_eyebrow="Ready in 3–7 days",
-                cta_title="Modernize your gym or school without the",
-                cta_emphasis="migration headache.",
-                cta_subtitle="Start a 14-day free trial of Zean Fitness or Zean School. Our Kathmandu team imports your existing records and trains your staff.",
-                about_headline="Why we built Zean.",
+                cta_eyebrow="Zetabytes Nepal",
+                cta_title="Ready to take control of your",
+                cta_emphasis="operations?",
+                cta_subtitle="Talk directly with our Kathmandu engineering team and see how Zetabytes fits your workflow.",
+                about_headline="Engineering dependable software in Nepal.",
                 about_story=[
-                    "We started Zetabytes after watching gym owners in Kathmandu track renewals in handwritten notebooks and school admins spend two weeks every term stitching marksheets together in Excel.",
-                    "Modern SaaS existed, but it was priced in USD, lacked eSewa/Khalti integration, and offered zero on-site help. So we built Zean from scratch — fast, affordable, and shaped directly by the operators using it every morning.",
-                    "Today, Zean powers 45+ schools and 1,200+ tracked gym members across 18 cities in Nepal.",
+                    "Zetabytes Nepal is a Kathmandu-based software engineering company focused on building dependable cloud platforms, SaaS products, and custom digital systems for growing organizations.",
+                    "We combine practical product design with solid engineering — delivering local payment integrations, clean data migration, and direct support from the engineers who build the software.",
+                    "Today, our platforms power organizations and daily operations across 18 cities in Nepal.",
                 ],
                 about_cities=[
                     "Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara", "Bharatpur",
@@ -258,6 +259,37 @@ async def seed_database(db: AsyncSession) -> None:
             ClientLogo(name="Himalaya Public School", city="Lalitpur", vertical="education", sort_order=2),
             ClientLogo(name="Pokhara Sports Club", city="Pokhara", vertical="fitness", sort_order=3),
             ClientLogo(name="Everest Academy", city="Bhaktapur", vertical="education", sort_order=4),
+        ])
+
+    # 6. Initial FAQs
+    faq_res = await db.execute(select(FaqItem))
+    if not faq_res.scalars().first():
+        db.add_all([
+            FaqItem(
+                question="What services and products does Zetabytes Nepal offer?",
+                answer="Zetabytes Nepal builds both ready-to-deploy SaaS platforms and tailored software systems—including web applications, mobile companion apps, cloud infrastructure, and third-party hardware/API integrations.",
+                sort_order=1,
+            ),
+            FaqItem(
+                question="Can you migrate our existing spreadsheets or legacy software data?",
+                answer="Yes. Our engineering team cleans, validates, and migrates your existing records from Excel or legacy systems as part of onboarding so your team transitions smoothly without losing historical data.",
+                sort_order=2,
+            ),
+            FaqItem(
+                question="How does billing work—do you support NPR and local payment gateways?",
+                answer="All plans and engagements are billed transparently in NPR with VAT-ready invoices. Our platforms also support native eSewa, Khalti, Fonepay, and bank transfer integrations.",
+                sort_order=3,
+            ),
+            FaqItem(
+                question="Can your platforms integrate with our existing hardware or internal tools?",
+                answer="Yes. We build custom APIs and integrations for biometric devices, QR scanners, SMS gateways, accounting tools, and existing internal databases.",
+                sort_order=4,
+            ),
+            FaqItem(
+                question="What kind of ongoing support do we receive after deployment?",
+                answer="Every client gets direct access to our Kathmandu engineering and support team via phone, WhatsApp, and on-site visits when needed—ensuring reliable uptime and fast turnaround.",
+                sort_order=5,
+            ),
         ])
 
     await db.commit()

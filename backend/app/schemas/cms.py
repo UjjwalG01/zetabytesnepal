@@ -53,6 +53,7 @@ class SiteSettingBase(BaseModel):
     hero_title: str = Field(min_length=2, max_length=255)
     hero_emphasis: str = Field(min_length=1, max_length=160)
     hero_subtitle: str = Field(min_length=5)
+    hero_video_url: str | None = Field(default=None, max_length=500)
     hero_checks: list[str] = Field(default_factory=list)
     stats: list[dict[str, Any]] = Field(default_factory=list)
 
@@ -258,6 +259,30 @@ class PublicLeadResponse(BaseModel):
     summary: str
 
 
+class LeadReplyCreate(BaseModel):
+    channel: Literal["email", "whatsapp", "note"] = "email"
+    subject: str | None = Field(default=None, max_length=255)
+    body: str = Field(min_length=1, max_length=5000)
+
+
+class LeadReplyOut(ORMModel):
+    id: int
+    lead_id: int
+    channel: str
+    subject: str | None
+    body: str
+    sent_by: str
+    delivery_status: str
+    error_detail: str | None
+    created_at: datetime
+
+
+class LeadReplyResponse(BaseModel):
+    reply: LeadReplyOut
+    whatsapp_url: str | None = None
+    mailto_url: str | None = None
+
+
 class LeadOut(ORMModel):
     id: int
     source: str
@@ -271,6 +296,7 @@ class LeadOut(ORMModel):
     message: str | None
     status: str
     internal_notes: str | None
+    replies: list[LeadReplyOut] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
@@ -291,9 +317,40 @@ class MediaAssetOut(ORMModel):
     created_at: datetime
 
 
+# ---------- Team Members ----------
+class TeamMemberBase(BaseModel):
+    name: str = Field(min_length=2, max_length=140)
+    role: str = Field(min_length=2, max_length=160)
+    department: str = Field(default="Engineering", max_length=100)
+    bio: str = Field(default="", max_length=1000)
+    photo_url: str | None = Field(default=None, max_length=500)
+    linkedin_url: str | None = Field(default=None, max_length=500)
+    email: str | None = Field(default=None, max_length=255)
+    sort_order: int = 0
+    is_published: bool = True
+
+
+class TeamMemberOut(TeamMemberBase, ORMModel):
+    id: int
+
+
+# ---------- FAQs ----------
+class FaqItemBase(BaseModel):
+    question: str = Field(min_length=4, max_length=300)
+    answer: str = Field(min_length=4, max_length=3000)
+    sort_order: int = 0
+    is_published: bool = True
+
+
+class FaqItemOut(FaqItemBase, ORMModel):
+    id: int
+
+
 # ---------- Public Bootstrap ----------
 class PublicBootstrapOut(BaseModel):
     settings: SiteSettingOut
     products: list[ProductOut]
     testimonials: list[TestimonialOut]
     clients: list[ClientLogoOut]
+    team: list[TeamMemberOut] = Field(default_factory=list)
+    faqs: list[FaqItemOut] = Field(default_factory=list)
