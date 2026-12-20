@@ -282,9 +282,10 @@ function ProductDetailPage() {
 
   return (
     <div className="bg-white text-slate-900">
-      {/* BAND 1: Full-Bleed Atmospheric Product Hero */}
+      {/* BAND 1: Full-Viewport Atmospheric Product Hero */}
       <section
-        className="relative overflow-hidden text-white"
+        data-header-theme="dark"
+        className="relative flex min-h-[calc(100vh-78px)] items-center overflow-hidden text-white"
         style={{ background: story.heroGradient }}
       >
         <div
@@ -321,14 +322,14 @@ function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => openTrial({ productSlug: slug })}
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#0D0E12] shadow-md transition hover:bg-white/95 active:scale-[0.98]"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#0D0E12] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2DD4BF] hover:text-[#0A0D12] active:scale-[0.98]"
                 >
                   REQUEST DEMO
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </button>
                 <Link
                   to="/pricing"
-                  className="inline-flex items-center rounded-full border border-white/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.1em] text-white transition hover:bg-white/10"
+                  className="inline-flex items-center rounded-full border border-white/25 px-5 py-3 text-xs font-medium uppercase tracking-[0.1em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#5EEAD4]/15 hover:text-[#5EEAD4]"
                 >
                   NPR Pricing
                 </Link>
@@ -376,7 +377,8 @@ function ProductDetailPage() {
       </section>
 
       {/* BAND 2: Airy Centered Key Capabilities Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      <section className="flex min-h-[85vh] items-center bg-white py-24">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
             KEY CAPABILITIES
@@ -403,14 +405,16 @@ function ProductDetailPage() {
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* BAND 3: Tonal Workflow & Story Split Band */}
       <section
-        className="relative overflow-hidden py-20 text-white sm:py-24"
+        data-header-theme="dark"
+        className="relative flex min-h-[85vh] items-center overflow-hidden py-24 text-white"
         style={{ background: story.workflowGradient }}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             {/* Left: Workflow Flow Chips */}
             <div className="lg:col-span-6">
@@ -447,14 +451,31 @@ function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => openTrial({ productSlug: slug })}
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#0D0E12] shadow-md transition hover:bg-white/95 active:scale-[0.98]"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#0D0E12] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2DD4BF] hover:text-[#0A0D12] active:scale-[0.98]"
                 >
                   STREAMLINE YOUR OPERATIONS
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </button>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* BAND 4: Seamless Dark Statement Transition into Footer */}
+      <section
+        data-header-theme="dark"
+        className="bg-[#0A0D12] px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-24"
+      >
+        <div className="font-heading text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+          Have an idea?{" "}
+          <button
+            type="button"
+            onClick={() => openTrial({ productSlug: slug })}
+            className="text-[#2DD4BF] transition hover:text-[#5EEAD4]"
+          >
+            Let&apos;s build it.
+          </button>
         </div>
       </section>
     </div>

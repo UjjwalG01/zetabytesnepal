@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { useRouter } from "@tanstack/react-router";
 import type { ProductSlug } from "./site";
 
 type TrialPrefill = {
@@ -16,6 +17,7 @@ type TrialCtx = {
 const Ctx = createContext<TrialCtx | null>(null);
 
 export function TrialProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [prefill, setPrefill] = useState<TrialPrefill>({});
 
@@ -26,7 +28,9 @@ export function TrialProvider({ children }: { children: ReactNode }) {
         prefill,
         openTrial: (p) => {
           setPrefill(p ?? {});
-          setOpen(true);
+          setOpen(false);
+          void router.navigate({ to: "/contact" });
+          window.scrollTo({ top: 0, behavior: "smooth" });
         },
         closeTrial: () => setOpen(false),
       }}

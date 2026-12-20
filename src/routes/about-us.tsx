@@ -88,6 +88,7 @@ function AboutPage() {
     <div className="bg-white text-[#0D0E12]">
       {/* 1. ARCHITECTURAL DARK HERO + LIVE METRICS */}
       <section
+        data-header-theme="dark"
         className="relative overflow-hidden text-white"
         style={{
           background: "linear-gradient(155deg, #0A1B1F 0%, #0E262B 52%, #13363C 100%)",
@@ -285,6 +286,7 @@ function AboutPage() {
 
       {/* 4. FULL-BLEED CLOSING CTA (Matches Homepage Petrol-Slate + Dark Footer) */}
       <section
+        data-header-theme="dark"
         className="px-4 py-24 text-center text-white sm:px-6 lg:px-8"
         style={{
           background: "linear-gradient(160deg, #0E262B 0%, #13363C 55%, #0F2B30 100%)",
@@ -302,14 +304,14 @@ function AboutPage() {
             <button
               type="button"
               onClick={() => openTrial()}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-xs font-bold uppercase tracking-[0.15em] text-[#0E262B] shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-100"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-xs font-bold uppercase tracking-[0.15em] text-[#0E262B] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2DD4BF] hover:text-[#0A0D12]"
             >
               Get in touch
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <Link
               to="/products"
-              className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/5 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-white/15"
+              className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/5 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#5EEAD4]/15 hover:text-[#5EEAD4]"
             >
               Explore products
             </Link>

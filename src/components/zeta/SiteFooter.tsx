@@ -21,7 +21,10 @@ export function SiteFooter() {
   const address = s?.address || SITE.address;
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#0A0D12] text-white">
+    <footer
+      data-header-theme="dark"
+      className="relative z-10 border-t border-white/10 bg-[#0A0D12] text-white"
+    >
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
           <Logo inverted />

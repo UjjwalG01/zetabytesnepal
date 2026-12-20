@@ -28,10 +28,7 @@ function ProductsLayout() {
     <section className="min-h-[calc(100vh-78px)] bg-[#F4F6FA] py-8 sm:py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <div className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#0D9488]">
-            Zetabytes Software Suite
-          </div>
-          <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Products built for modern organizations
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px]">

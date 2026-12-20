@@ -175,7 +175,10 @@ function HomePage() {
     <div className="bg-white text-[#0D0E12]">
       {/* 1. HERO — Full-Bleed Cinematic Video Hero (when set in CMS) OR Executive White Hero */}
       {s?.hero_video_url ? (
-        <section className="sticky top-0 z-0 flex min-h-screen items-center justify-center overflow-hidden bg-[#0A0D12] pt-[72px] text-white">
+        <section
+          data-header-theme="dark"
+          className="sticky top-0 z-0 flex min-h-screen items-center justify-center overflow-hidden bg-[#0A0D12] pt-[72px] text-white"
+        >
           <video
             ref={heroVideoRef}
             src={s.hero_video_url}
@@ -205,17 +208,17 @@ function HomePage() {
                 <Button
                   size="lg"
                   onClick={() => openTrial()}
-                  className="h-12 rounded-full bg-white px-8 text-sm font-bold text-[#0A0D12] shadow-md transition hover:bg-slate-100"
+                  className="group h-12 rounded-full bg-white px-8 text-sm font-bold text-[#0A0D12] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2DD4BF] hover:text-[#0A0D12]"
                 >
                   Build with us
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Button>
                 <Link
                   to="/products"
-                  className="inline-flex h-12 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+                  className="group inline-flex h-12 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#5EEAD4]/15 hover:text-[#5EEAD4]"
                 >
                   Explore products
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
@@ -245,7 +248,10 @@ function HomePage() {
           </a>
         </section>
       ) : (
-        <section className="sticky top-0 z-0 flex min-h-screen items-center overflow-hidden bg-[#0b0b0c] pt-[72px] text-white will-change-transform">
+        <section
+          data-header-theme="dark"
+          className="sticky top-0 z-0 flex min-h-screen items-center overflow-hidden bg-[#0b0b0c] pt-[72px] text-white will-change-transform"
+        >
           {/* Interactive ShapeWaves Background */}
           <div className="absolute inset-0">
             <ShapeWaves
@@ -304,17 +310,17 @@ function HomePage() {
                 <Button
                   size="lg"
                   onClick={() => openTrial()}
-                  className="h-12 rounded-full bg-white px-7 text-[15px] font-bold text-[#0b0b0c] shadow-sm transition hover:bg-slate-100"
+                  className="group h-12 rounded-full bg-white px-7 text-[15px] font-bold text-[#0b0b0c] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2DD4BF] hover:text-[#0A0D12]"
                 >
                   Build with us
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Button>
                 <Link
                   to="/products"
-                  className="inline-flex h-12 items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-6 text-[15px] font-semibold text-white backdrop-blur-xs transition hover:bg-white/15"
+                  className="group inline-flex h-12 items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-6 text-[15px] font-semibold text-white backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#5EEAD4]/15 hover:text-[#5EEAD4]"
                 >
                   Explore products
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </div>
 
@@ -332,7 +338,10 @@ function HomePage() {
       )}
 
       {/* Lower sections slide smoothly up and cover the pinned Hero */}
-      <div className="relative z-10 bg-white shadow-[0_-20px_50px_-15px_rgba(0,0,0,0.4)] will-change-transform">
+      <div
+        data-header-theme="light"
+        className="relative z-10 bg-white shadow-[0_-20px_50px_-15px_rgba(0,0,0,0.4)] will-change-transform"
+      >
       {/* 1.5 TRUSTED BY + KEY METRICS STRIP (CMS-Driven) */}
       <section id="trusted-by" className="border-y border-slate-200/70 bg-[#F8F9FC]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -557,7 +566,7 @@ function HomePage() {
       </section>
 
       {/* 7. FULL-BLEED TWO-TIER STATEMENT CTA (Architectural Petrol-Slate + Matte Ink) */}
-      <section className="overflow-hidden">
+      <section data-header-theme="dark" className="overflow-hidden">
         {/* Upper Matte Petrol-Slate Band */}
         <div
           className="relative px-4 py-24 text-center text-white sm:px-6 lg:px-8 lg:py-28"
@@ -579,14 +588,14 @@ function HomePage() {
               <button
                 type="button"
                 onClick={() => openTrial()}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-xs font-bold uppercase tracking-[0.15em] text-[#0E262B] shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-100 active:scale-[0.98]"
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-xs font-bold uppercase tracking-[0.15em] text-[#0E262B] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2DD4BF] hover:text-[#0A0D12] active:scale-[0.98]"
               >
                 Get in touch
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
               <Link
                 to="/pricing"
-                className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/5 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-white/15"
+                className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/5 px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#5EEAD4]/15 hover:text-[#5EEAD4]"
               >
                 View NPR Pricing
               </Link>

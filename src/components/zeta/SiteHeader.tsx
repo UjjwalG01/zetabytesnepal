@@ -37,7 +37,7 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<MenuKey | null>(null);
   const [mobileSection, setMobileSection] = useState<MenuKey | null>(null);
-  const [pastHero, setPastHero] = useState(false);
+  const [overDark, setOverDark] = useState(false);
   const [condensed, setCondensed] = useState(false);
   const closeTimer = useRef<number | null>(null);
 
@@ -47,23 +47,36 @@ export function SiteHeader() {
 
   const announcement = cms?.settings?.announcement_bar;
   const isHome = pathname === "/";
-  const isTransparent = isHome && !pastHero && !activeMenu && !mobileOpen;
+  const isDarkHeader = overDark && !activeMenu && !mobileOpen;
+  const isTransparentTop = isHome && !condensed && isDarkHeader;
 
   useEffect(() => {
-    const onScroll = () => {
+    const checkHeaderTheme = () => {
       const y = window.scrollY;
       setCondensed(y > 40);
-      const threshold = Math.max(24, window.innerHeight - 84);
-      setPastHero(y > threshold);
+
+      const probeY = 36;
+      const themedSections = document.querySelectorAll<HTMLElement>("[data-header-theme]");
+      let activeTheme: string = "light";
+      themedSections.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom >= probeY) {
+          activeTheme = el.dataset.headerTheme || "light";
+        }
+      });
+      setOverDark(activeTheme === "dark");
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+
+    checkHeaderTheme();
+    const timer = window.setTimeout(checkHeaderTheme, 80);
+    window.addEventListener("scroll", checkHeaderTheme, { passive: true });
+    window.addEventListener("resize", checkHeaderTheme, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", checkHeaderTheme);
+      window.removeEventListener("resize", checkHeaderTheme);
     };
-  }, []);
+  }, [pathname]);
 
   const openMenu = (key: MenuKey) => {
     if (closeTimer.current) {
@@ -96,9 +109,11 @@ export function SiteHeader() {
 
       <header
         className={`relative transition-all duration-300 ${
-          isTransparent
+          isTransparentTop
             ? "border-b border-transparent bg-transparent"
-            : `border-b border-slate-200/80 bg-white/95 backdrop-blur-md ${condensed ? "shadow-xs" : ""}`
+            : isDarkHeader
+              ? "border-b border-white/10 bg-[#0A0D12]/80 backdrop-blur-md"
+              : `border-b border-slate-200/80 bg-white/95 backdrop-blur-md ${condensed ? "shadow-xs" : ""}`
         }`}
         onMouseLeave={scheduleClose}
       >
@@ -108,7 +123,7 @@ export function SiteHeader() {
           }`}
         >
           {/* Left: Official Logo */}
-          <Logo compact={condensed} inverted={isTransparent} />
+          <Logo compact={condensed} inverted={isDarkHeader} />
 
           {/* Center Navigation */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
@@ -116,13 +131,13 @@ export function SiteHeader() {
               to="/"
               onMouseEnter={closeImmediately}
               className={`rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                isTransparent
+                isDarkHeader
                   ? pathname === "/"
                     ? "text-[#5EEAD4]"
                     : "text-white/85 hover:text-white"
                   : pathname === "/"
-                    ? "text-[#3D3AE5]"
-                    : "text-slate-700 hover:text-[#3D3AE5]"
+                    ? "text-[#0D9488]"
+                    : "text-slate-700 hover:text-[#0D9488]"
               }`}
             >
               Home
@@ -133,11 +148,13 @@ export function SiteHeader() {
               to="/products"
               onMouseEnter={closeImmediately}
               className={`rounded-lg px-4 py-2 text-[14px] font-medium transition-colors ${
-                isTransparent
-                  ? "text-white/85 hover:bg-white/10 hover:text-white"
+                isDarkHeader
+                  ? pathname.startsWith("/products")
+                    ? "bg-white/15 text-[#5EEAD4]"
+                    : "text-white/85 hover:bg-white/10 hover:text-white"
                   : pathname.startsWith("/products")
-                    ? "bg-[#3D3AE5] text-white shadow-xs"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-[#3D3AE5]"
+                    ? "bg-[#0E262B] text-white shadow-xs"
+                    : "text-slate-700 hover:bg-slate-100 hover:text-[#0D9488]"
               }`}
             >
               Our Products
@@ -147,11 +164,13 @@ export function SiteHeader() {
               to="/pricing"
               onMouseEnter={closeImmediately}
               className={`rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                isTransparent
-                  ? "text-white/85 hover:text-white"
+                isDarkHeader
+                  ? pathname.startsWith("/pricing")
+                    ? "text-[#5EEAD4]"
+                    : "text-white/85 hover:text-white"
                   : pathname.startsWith("/pricing")
-                    ? "text-[#3D3AE5]"
-                    : "text-slate-700 hover:text-[#3D3AE5]"
+                    ? "text-[#0D9488]"
+                    : "text-slate-700 hover:text-[#0D9488]"
               }`}
             >
               Pricing
@@ -164,21 +183,21 @@ export function SiteHeader() {
               onClick={() => (activeMenu === "company" ? closeImmediately() : openMenu("company"))}
               aria-expanded={activeMenu === "company"}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors ${
-                isTransparent
+                isDarkHeader
                   ? "text-white/85 hover:text-white"
                   : activeMenu === "company" ||
                       pathname.startsWith("/about-us") ||
                       pathname.startsWith("/contact")
-                    ? "text-[#3D3AE5]"
-                    : "text-slate-700 hover:text-[#3D3AE5]"
+                    ? "text-[#0D9488]"
+                    : "text-slate-700 hover:text-[#0D9488]"
               }`}
             >
               <span>Company</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
                   activeMenu === "company"
-                    ? "rotate-180 text-[#3D3AE5]"
-                    : isTransparent
+                    ? "rotate-180 text-[#0D9488]"
+                    : isDarkHeader
                       ? "text-white/60"
                       : "text-slate-400"
                 }`}
@@ -194,9 +213,9 @@ export function SiteHeader() {
               className={`rounded-lg px-5 font-semibold transition-all duration-300 ${
                 condensed ? "h-8 text-[13px]" : "h-10 text-[14px]"
               } ${
-                isTransparent
-                  ? "border border-white/35 bg-white/10 text-white backdrop-blur-xs hover:bg-white/20"
-                  : "bg-[#3D3AE5] text-white shadow-xs hover:bg-[#2F2CC9]"
+                isDarkHeader
+                  ? "border border-white/30 bg-white/10 text-white backdrop-blur-xs hover:bg-white/20"
+                  : "bg-[#0E262B] text-white shadow-xs hover:bg-[#143B41]"
               }`}
             >
               Contact us
@@ -207,7 +226,7 @@ export function SiteHeader() {
           <button
             type="button"
             className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border lg:hidden ${
-              isTransparent
+              isDarkHeader
                 ? "border-white/25 text-white hover:bg-white/10"
                 : "border-slate-200 text-slate-700"
             }`}
