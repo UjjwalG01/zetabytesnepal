@@ -120,8 +120,6 @@ export function TrialModal() {
     setStep(2);
   };
 
-
-
   const buildWhatsAppUrl = () => {
     const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, "");
 
@@ -132,8 +130,10 @@ export function TrialModal() {
       `• *Plan/Requirement:* ${planOrDetails}`,
       `• *Contact Person:* ${contactName}`,
       `• *Phone:* ${phone}`,
-      email ? `• *Email:* ${email}` : ""
-    ].filter(Boolean).join("\n");
+      email ? `• *Email:* ${email}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const url = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(raw)}`;
 
@@ -224,7 +224,7 @@ export function TrialModal() {
                       id="company"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Peak mobile Kathmandu"
+                      placeholder="Orange Valley School"
                       aria-invalid={!!errors.company}
                     />
                     {errors.company && <FieldError msg={errors.company} />}
@@ -387,8 +387,9 @@ function StepDot({ n, label, active }: { n: number; label: string; active: boole
   return (
     <div className="flex items-center gap-2">
       <span
-        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${active ? "bg-brand text-brand-foreground" : "bg-secondary text-muted-foreground"
-          }`}
+        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${
+          active ? "bg-brand text-brand-foreground" : "bg-secondary text-muted-foreground"
+        }`}
       >
         {n}
       </span>
