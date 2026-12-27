@@ -32,13 +32,13 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Zetabytes Nepal — Smart SaaS for mobile & Education" },
+      { title: "Zetabytes Nepal | Smart solutions for Education" },
       {
         name: "description",
         content:
           "Modern management SaaS built in Nepal — Shaurya School for schools, plus student & member apps.",
       },
-      { property: "og:title", content: "Zetabytes Nepal — Smart SaaS for mobile & Education" },
+      { property: "og:title", content: "Zetabytes Nepal | Smart solutions for Education" },
       {
         property: "og:description",
         content:
@@ -51,8 +51,8 @@ export const Route = createFileRoute("/")({
 
 const STATS = [
   { value: "1.2K+", label: "Active students managed" },
-  { value: "3+", label: "Schools in Kathmandu" },
-  { value: "1", label: "Cities served across Nepal" },
+  { value: "4+", label: "Schools in Kathmandu" },
+  { value: "3", label: "Cities served across Nepal" },
   { value: "99.8%", label: "Platform uptime SLA" },
 ];
 
@@ -70,15 +70,15 @@ function HomePage() {
               variant="secondary"
               className="w-fit gap-1.5 rounded-full border border-brand/20 bg-brand/10 px-3 py-1 text-brand"
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              Smart SaaS built in Nepal
+              {/* <Sparkles className="h-3.5 w-3.5" /> */}
+              Complete School Management Platform
             </Badge>
             <h1 className="mt-5 font-heading text-4xl font-bold sm:text-5xl lg:text-6xl">
               Smart management for <span className="text-brand">Schools and Colleges.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Zetabytes Nepal builds {" "}
-              <strong className="text-foreground">Shaurya Software</strong> modern SaaS to manage schools, colleges and academic institutions.
+              Zetabytes Nepal builds <strong className="text-foreground">Shaurya Software</strong>{" "}
+              complete solutions to manage schools, colleges and academic institutions.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
@@ -93,7 +93,7 @@ function HomePage() {
               </Button>
             </div>
             <div className="mt-8 flex flex-wrap gap-6 text-xs text-muted-foreground">
-              {["No credit card", "14-day trial", "Onboarding included"].map((t) => (
+              {["Government Approved", "14-day trial", "Onboarding included"].map((t) => (
                 <div key={t} className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-brand" /> {t}
                 </div>
@@ -132,7 +132,6 @@ function HomePage() {
           ))}
         </div>
       </section>
-
 
       {/* Product Overview */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
@@ -193,13 +192,9 @@ function HomePage() {
                   <Icon className="h-5 w-5" />
                 </div>
 
-                <div className="mt-4 font-heading text-base font-semibold">
-                  {item.title}
-                </div>
+                <div className="mt-4 font-heading text-base font-semibold">{item.title}</div>
 
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {item.description}
-                </p>
+                <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
 
                 <Link
                   to="/products/$slug"
@@ -229,20 +224,17 @@ function HomePage() {
               {
                 icon: Target,
                 title: "Designed for Nepali Schools",
-                body:
-                  "Built around school operations, academic structures, financial practices, and administrative requirements relevant to educational institutions in Nepal.",
+                body: "Built around school operations, academic structures, financial practices, and administrative requirements relevant to educational institutions in Nepal.",
               },
               {
                 icon: ShieldCheck,
                 title: "Security & Data Isolation",
-                body:
-                  "A multi-tenant architecture with role-based access control and database-level tenant isolation to protect institutional information.",
+                body: "A multi-tenant architecture with role-based access control and database-level tenant isolation to protect institutional information.",
               },
               {
                 icon: Users,
                 title: "Local Support & Assistance",
-                body:
-                  "Work directly with a Nepal-based team for product enquiries, implementation discussions, onboarding, and ongoing assistance.",
+                body: "Work directly with a Nepal-based team for product enquiries, implementation discussions, onboarding, and ongoing assistance.",
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -256,13 +248,9 @@ function HomePage() {
                     <Icon className="h-5 w-5" />
                   </div>
 
-                  <div className="mt-4 font-heading font-semibold">
-                    {item.title}
-                  </div>
+                  <div className="mt-4 font-heading font-semibold">{item.title}</div>
 
-                  <div className="mt-2 text-sm text-muted-foreground">
-                    {item.body}
-                  </div>
+                  <div className="mt-2 text-sm text-muted-foreground">{item.body}</div>
                 </div>
               );
             })}
@@ -285,20 +273,17 @@ function HomePage() {
             {
               icon: Smartphone,
               title: "Mobile Experience",
-              body:
-                "Access relevant school services and information through the SHAURYA mobile experience.",
+              body: "Access relevant school services and information through the SHAURYA mobile experience.",
             },
             {
               icon: Users,
               title: "Parent & Student Portal",
-              body:
-                "Provide parents and students with access to relevant academic information, updates, and school services.",
+              body: "Provide parents and students with access to relevant academic information, updates, and school services.",
             },
             {
               icon: MessageSquare,
               title: "Connected Communication",
-              body:
-                "Support information sharing and communication between school administrators, teachers, parents, and students.",
+              body: "Support information sharing and communication between school administrators, teachers, parents, and students.",
             },
           ].map((item, i) => {
             const Icon = item.icon;
@@ -310,13 +295,9 @@ function HomePage() {
                     <Icon className="h-5 w-5" />
                   </div>
 
-                  <h3 className="mt-4 font-heading font-semibold">
-                    {item.title}
-                  </h3>
+                  <h3 className="mt-4 font-heading font-semibold">{item.title}</h3>
 
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {item.body}
-                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
                 </div>
               </Reveal>
             );
@@ -338,9 +319,9 @@ function HomePage() {
               </h2>
 
               <p className="mt-3 text-brand-foreground/85">
-                Simplify school operations with one integrated platform.
-                Contact our team to explore the features, discuss pricing,
-                and arrange a product demonstration for your institution.
+                Simplify school operations with one integrated platform. Contact our team to explore
+                the features, discuss pricing, and arrange a product demonstration for your
+                institution.
               </p>
             </div>
 
@@ -368,7 +349,6 @@ function HomePage() {
           </div>
         </div>
       </section>
-
     </>
   );
 }
