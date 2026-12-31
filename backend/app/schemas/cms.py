@@ -229,7 +229,7 @@ class PublicLeadCreate(BaseModel):
     topic: str | None = Field(default=None, max_length=120)
     organization: str = Field(min_length=2, max_length=200)
     contact_name: str = Field(min_length=2, max_length=140)
-    phone: str = Field(min_length=7, max_length=40)
+    phone: str = Field(default="", max_length=40)
     email: EmailStr | None = None
     product_slug: str | None = Field(default=None, max_length=80)
     plan_label: str | None = Field(default=None, max_length=160)
@@ -243,12 +243,17 @@ class PublicLeadCreate(BaseModel):
             return None
         return v
 
-    @field_validator("phone")
+    @field_validator("phone", mode="before")
     @classmethod
-    def validate_phone(cls, v: str) -> str:
-        cleaned = v.strip()
-        if not NEPALI_PHONE_RE.match(cleaned):
-            raise ValueError("Enter a valid Nepali mobile number (e.g. +977 98XXXXXXXX)")
+    def validate_phone(cls, v: Any) -> str:
+        if v is None:
+            return ""
+        cleaned = str(v).strip()
+        if not cleaned:
+            return ""
+        digits = re.sub(r"\D", "", cleaned)
+        if not re.match(r"^\+?[\d\s\-().]{7,25}$", cleaned) or not (7 <= len(digits) <= 15):
+            raise ValueError("Enter a valid phone number (7–15 digits, with optional country code)")
         return cleaned
 
 

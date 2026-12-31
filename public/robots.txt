@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /zb-
 
 Sitemap: https://zetabytesnepal.com.np/sitemap.xml

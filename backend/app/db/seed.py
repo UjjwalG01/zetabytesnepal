@@ -86,61 +86,39 @@ async def seed_database(db: AsyncSession) -> None:
             )
         )
 
-    # 3. Products, Modules & Pricing Plans
+    # 3. Products, Modules & Pricing Plans (Shaurya Software Flagship + Student/Parent Portal)
     prod_res = await db.execute(select(Product))
     if not prod_res.scalars().first():
-        fitness = Product(
-            slug="zean-fitness",
-            code="01",
-            name="Zean Fitness",
-            category="Fitness & Wellness",
-            vertical="fitness",
-            tag="Gym & Club Operating System",
-            short_desc="Biometric gate control, automated renewals, PT scheduling, and eSewa/Khalti billing built for Nepali gyms.",
-            hero_title="Run your gym like a",
-            hero_emphasis="modern brand.",
-            hero_subtitle="From single studios in Patan to multi-branch chains — automate biometric check-ins, class bookings, eSewa/Khalti billing, and member renewals.",
-            specs=[
-                {"label": "Deployment", "value": "3–5 Days"},
-                {"label": "Gate Hardware", "value": "ZKTeco / RFID / QR"},
-                {"label": "Payments", "value": "eSewa, Khalti, Cash"},
-            ],
-            use_cases=["Independent gyms", "Multi-branch fitness chains", "Yoga & pilates studios", "CrossFit boxes", "Corporate wellness centers"],
-            highlights=["Biometric & QR gates", "eSewa / Khalti billing", "PT & class scheduling"],
-            starting_price_label="From NPR 1,999/mo",
-            sort_order=1,
-            is_published=True,
-        )
         school = Product(
             slug="zean-school",
-            code="02",
-            name="Zean School",
-            category="Education",
+            code="01",
+            name="Shaurya Software",
+            category="Education ERP",
             vertical="education",
-            tag="School Operation Management",
-            short_desc="Admissions, class attendance with parent SMS, custom marksheets, fee ledgers, and bus route tracking.",
+            tag="School Operation Management System",
+            short_desc="Admissions, daily attendance with parent SMS, NEB/GPA marksheets, fees and accounting, inventory, and bus tracking.",
             hero_title="One operating system for",
             hero_emphasis="the whole school.",
-            hero_subtitle="Admissions to alumni, exams to fee ledgers, classroom attendance to bus routes — modular software tailored to Nepali schools.",
+            hero_subtitle="Admissions to alumni, exams to fee ledgers, classroom attendance to bus routes — modular cloud SaaS engineered specifically for Nepali schools.",
             specs=[
-                {"label": "Deployment", "value": "5–7 Days"},
                 {"label": "Grading", "value": "NEB / GPA / Custom"},
+                {"label": "Billing", "value": "NPR Invoices & BS/AD"},
                 {"label": "Alerts", "value": "Nepali & English SMS"},
             ],
-            use_cases=["Primary & secondary schools", "Colleges & +2 institutes", "Boarding schools", "Language & tuition centers", "Multi-branch school networks"],
-            highlights=["Attendance + Parent SMS", "GPA & NEB marksheets", "Fee ledger & transport"],
+            use_cases=["Primary & secondary schools", "Colleges & +2 institutes", "Boarding schools", "Multi-branch school networks"],
+            highlights=["Attendance + Parent SMS", "NEB / GPA marksheets", "Fee ledger & transport"],
             starting_price_label="From NPR 3,999/mo",
-            sort_order=2,
+            sort_order=1,
             is_published=True,
         )
         portal = Product(
             slug="student-portal",
-            code="03",
-            name="Student Portal",
+            code="02",
+            name="Student/Parent Portal",
             category="Education Companion",
             vertical="education",
             tag="Branded Web & Mobile Portal",
-            short_desc="White-labeled portal for students and parents to view live attendance, homework, exam results, and fee receipts.",
+            short_desc="White-labeled portal for students and parents to view live attendance, homework, exam results, and online fee receipts.",
             hero_title="A branded portal built around",
             hero_emphasis="your institution.",
             hero_subtitle="A white-labeled web and mobile portal for students and parents — configured to your exact academic modules, scale, and workflows.",
@@ -149,76 +127,36 @@ async def seed_database(db: AsyncSession) -> None:
                 {"label": "Access", "value": "Web + iOS/Android"},
                 {"label": "Security", "value": "OTP + Role Scoped"},
             ],
-            use_cases=["Colleges & universities", "Boarding schools", "Coaching institutes", "Vocational academies", "Multi-campus institutions"],
+            use_cases=["K-12 schools", "Colleges & +2 institutes", "Boarding schools", "Multi-campus institutions"],
             highlights=["Homework & syllabus", "Live attendance view", "Online fee receipts"],
             starting_price_label="From NPR 1,999/mo",
-            sort_order=3,
+            sort_order=2,
             is_published=True,
         )
-        member_app = Product(
-            slug="zean-member-app",
-            code="04",
-            name="Zean Member App",
-            category="Fitness Companion",
-            vertical="fitness",
-            tag="Digital Pass & Class Booking App",
-            short_desc="QR entry pass, self-service class bookings, instant digital renewals, and workout streak tracking for members.",
-            hero_title="A member-first",
-            hero_emphasis="mobile experience.",
-            hero_subtitle="A branded companion app with QR gate passes, class bookings, dues payment, and workout progress — plugs straight into Zean Fitness.",
-            specs=[
-                {"label": "Entry", "value": "Dynamic QR Pass"},
-                {"label": "Renewals", "value": "eSewa & Khalti"},
-                {"label": "Sync", "value": "Real-time with Desk"},
-            ],
-            use_cases=["Boutique gyms", "Multi-branch fitness chains", "Yoga & pilates studios", "Wellness clubs", "Sports academies"],
-            highlights=["Digital QR entry pass", "One-tap renewals", "Workout streak logs"],
-            starting_price_label="From NPR 1,499/mo",
-            sort_order=4,
-            is_published=True,
-        )
-        db.add_all([fitness, school, portal, member_app])
+        db.add_all([school, portal])
         await db.flush()
 
         db.add_all([
-            ProductModule(product_id=fitness.id, code="01", icon_name="Users", title="Member Management", body="Complete profiles, freeze/unfreeze plans, renewals, and family or corporate accounts.", spec="Unlimited history & auto-expiry alerts", sort_order=1),
-            ProductModule(product_id=fitness.id, code="02", icon_name="CalendarCheck", title="Biometric Attendance", body="Fingerprint, RFID, and QR check-ins synced with real-time turnstile gates.", spec="Offline buffer with instant cloud sync", sort_order=2),
-            ProductModule(product_id=fitness.id, code="03", icon_name="ClipboardList", title="Class & PT Bookings", body="Recurring class schedules, waitlists, trainer calendars, and self-booking.", spec="Auto-tracks trainer PT commissions", sort_order=3),
-            ProductModule(product_id=fitness.id, code="04", icon_name="Wallet", title="Payments & POS", body="eSewa, Khalti, cards, VAT-ready invoices, and in-club supplement retail POS.", spec="Daily counter reconciliation report", sort_order=4),
-            ProductModule(product_id=fitness.id, code="05", icon_name="BarChart3", title="Reports & Forecast", body="Live churn radar, retention cohorts, member LTV, and monthly revenue forecasts.", spec="Exportable to Excel & PDF", sort_order=5),
-            ProductModule(product_id=fitness.id, code="06", icon_name="UserCog", title="Staff & Payroll", body="Shift rosters, trainer session commissions, and attendance-linked payroll.", spec="Role-based front-desk permissions", sort_order=6),
-
-            ProductModule(product_id=school.id, code="01", icon_name="GraduationCap", title="Student Information", body="Admissions, sections, roll numbers, guardian contacts, and digital document vault.", spec="Bulk Excel import included", sort_order=1),
-            ProductModule(product_id=school.id, code="02", icon_name="CalendarCheck", title="Attendance & SMS", body="Class and subject attendance with automatic morning absence SMS to parents.", spec="Mobile entry for teachers", sort_order=2),
-            ProductModule(product_id=school.id, code="03", icon_name="BookOpen", title="Exams & Grading", body="Custom marking schemes, GPA calculation, rank sheets, and printable marksheets.", spec="Saves 16+ hours every term", sort_order=3),
-            ProductModule(product_id=school.id, code="04", icon_name="Wallet", title="Fee Management", body="Fee heads, scholarships, sibling discounts, online gateways, and auto-reminders.", spec="eSewa, Khalti & counter receipts", sort_order=4),
-            ProductModule(product_id=school.id, code="05", icon_name="MessageSquare", title="Parent Communication", body="Parent app, daily homework updates, holiday circulars, and direct messaging.", spec="Instant push + SMS fallback", sort_order=5),
-            ProductModule(product_id=school.id, code="06", icon_name="Bus", title="Transport & Library", body="Bus route assignments, GPS tracking, library book issue/return, and fine tracking.", spec="Barcode-ready library ledger", sort_order=6),
+            ProductModule(product_id=school.id, code="01", icon_name="GraduationCap", title="Student & Enrollment Management", body="Admissions, classes, sections, roll numbers, guardian contacts, and academic records.", spec="Bulk Excel import included", sort_order=1),
+            ProductModule(product_id=school.id, code="02", icon_name="Fingerprint", title="Attendance & Parent SMS", body="Class and staff attendance with automatic morning absence SMS to parents.", spec="Mobile entry for teachers", sort_order=2),
+            ProductModule(product_id=school.id, code="03", icon_name="ClipboardList", title="Examinations & NEB GPA", body="Custom marking schemes, GPA calculation, rank sheets, and printable marksheets.", spec="Saves 16+ hours every term", sort_order=3),
+            ProductModule(product_id=school.id, code="04", icon_name="Wallet", title="Fees, Finance & Accounting", body="Fee structures, scholarships, sibling discounts, collections, and BS/AD ledgers.", spec="Student ledgers & receipts", sort_order=4),
+            ProductModule(product_id=school.id, code="05", icon_name="Package", title="Staff, HR & Inventory", body="Faculty roles, permissions, store stock movements, purchasing, and vendor tracking.", spec="Role-based audit logs", sort_order=5),
+            ProductModule(product_id=school.id, code="06", icon_name="Bus", title="Transport & Operations", body="Bus route assignments, scheduling, library book ledgers, and institutional documents.", spec="Route & document tracking", sort_order=6),
 
             ProductModule(product_id=portal.id, code="01", icon_name="BookOpen", title="Course & Content", body="Class timetables, syllabus trackers, daily homework, and downloadable study notes.", spec="PDF, slides & link attachments", sort_order=1),
             ProductModule(product_id=portal.id, code="02", icon_name="ClipboardList", title="Assignments", body="Digital submissions, grading rubrics, and direct teacher feedback threads.", spec="Deadline reminders built in", sort_order=2),
             ProductModule(product_id=portal.id, code="03", icon_name="CalendarCheck", title="Attendance View", body="Real-time class-wise attendance history visible to both students and guardians.", spec="Instant absence notifications", sort_order=3),
-            ProductModule(product_id=portal.id, code="04", icon_name="Wallet", title="Fee Portal", body="View pending dues, pay online via Nepali gateways, and download digital receipts.", spec="Auto-syncs with Zean School", sort_order=4),
-
-            ProductModule(product_id=member_app.id, code="01", icon_name="Users", title="Digital Membership", body="Dynamic QR entry pass, active plan status, and instant profile management.", spec="Works with front-desk scanners", sort_order=1),
-            ProductModule(product_id=member_app.id, code="02", icon_name="CalendarCheck", title="Class Bookings", body="Browse live class schedules, reserve spots, and auto-join from waitlists.", spec="One-tap cancellation rules", sort_order=2),
-            ProductModule(product_id=member_app.id, code="03", icon_name="Wallet", title="Payments & Renewals", body="Renew memberships and settle PT dues directly via eSewa, Khalti, or card.", spec="Instant invoice history", sort_order=3),
-            ProductModule(product_id=member_app.id, code="04", icon_name="BarChart3", title="Progress Tracking", body="Attendance streaks, body composition metrics, and personal training logs.", spec="Boosts member retention", sort_order=4),
+            ProductModule(product_id=portal.id, code="04", icon_name="Wallet", title="Online Fee Portal", body="View pending dues, pay online via Nepali gateways, and download digital receipts.", spec="Auto-syncs with Shaurya Software", sort_order=4),
         ])
 
         db.add_all([
-            PricingPlan(product_id=fitness.id, name="Basic", tag="Single studio or boutique gym", monthly_price_npr=1999, yearly_discount_pct=15, capacity_label="Up to 500 members", max_scale=500, features=["Up to 500 active members", "Attendance & check-in logs", "Basic class bookings", "Payments & digital receipts", "Email & phone support"], is_recommended=False, sort_order=1),
-            PricingPlan(product_id=fitness.id, name="Premium", tag="Growing & multi-branch clubs", monthly_price_npr=2999, yearly_discount_pct=15, capacity_label="Unlimited members", max_scale=None, features=["Unlimited active members", "ZKTeco biometric & QR gates", "Advanced PT & class scheduling", "Churn reports & revenue forecast", "Staff rosters & PT commissions", "Priority Kathmandu support"], is_recommended=True, sort_order=2),
-
-            PricingPlan(product_id=school.id, name="Basic", tag="Small & primary schools", monthly_price_npr=3999, yearly_discount_pct=15, capacity_label="Up to 300 students", max_scale=300, features=["Up to 300 students", "Attendance & exam grading", "Fee collection ledger", "Parent SMS alerts", "Email & phone support"], is_recommended=False, sort_order=1),
-            PricingPlan(product_id=school.id, name="Standard", tag="Growing K-12 institutions", monthly_price_npr=5999, yearly_discount_pct=15, capacity_label="Up to 1,000 students", max_scale=1000, features=["Up to 1,000 students", "Parent companion app", "Timetable & NEB/GPA grading", "Library & bus transport", "eSewa & Khalti fee payments", "Priority support"], is_recommended=True, sort_order=2),
-            PricingPlan(product_id=school.id, name="Premium", tag="Multi-branch & custom", monthly_price_npr=9999, yearly_discount_pct=15, capacity_label="Unlimited students", max_scale=None, features=["Unlimited students", "Multi-branch administration", "Custom academic modules", "Dedicated on-site onboarding", "API & biometric integration", "24×7 priority SLA"], is_recommended=False, sort_order=3),
+            PricingPlan(product_id=school.id, name="Starter School", tag="Small & primary schools", monthly_price_npr=3999, yearly_discount_pct=15, capacity_label="Up to 300 students", max_scale=300, features=["Up to 300 students", "Attendance & exam grading", "Fee collection ledger", "Parent SMS alerts", "Kathmandu phone & email support"], is_recommended=False, sort_order=1),
+            PricingPlan(product_id=school.id, name="Standard School", tag="Growing K-12 institutions", monthly_price_npr=5999, yearly_discount_pct=15, capacity_label="Up to 1,000 students", max_scale=1000, features=["Up to 1,000 students", "Student & Parent Portal", "Timetable & NEB/GPA grading", "Inventory & bus transport", "Fee ledgers & digital receipts", "Priority support"], is_recommended=True, sort_order=2),
+            PricingPlan(product_id=school.id, name="Enterprise Campus", tag="Multi-branch & custom", monthly_price_npr=9999, yearly_discount_pct=15, capacity_label="Unlimited students", max_scale=None, features=["Unlimited students", "Multi-branch administration", "Custom academic modules", "Dedicated on-site onboarding", "API & biometric integration", "24×7 priority SLA"], is_recommended=False, sort_order=3),
 
             PricingPlan(product_id=portal.id, name="Starter", tag="Small institution portal", monthly_price_npr=1999, yearly_discount_pct=15, capacity_label="Up to 500 users", max_scale=500, features=["Up to 500 student/parent logins", "Notifications & circulars", "Live attendance view", "Institution logo & colors"], is_recommended=False, sort_order=1),
-            PricingPlan(product_id=portal.id, name="Custom Build", tag="Tailored to your workflows", monthly_price_npr=0, yearly_discount_pct=0, capacity_label="Unlimited users", max_scale=None, features=["Custom modules & workflows", "Branded iOS & Android app", "SSO & role-based scoping", "Dedicated engineering support"], is_recommended=True, is_custom_quote=True, sort_order=2),
-
-            PricingPlan(product_id=member_app.id, name="Standard App", tag="Companion to Zean Fitness", monthly_price_npr=1499, yearly_discount_pct=15, capacity_label="Synced with your gym", max_scale=None, features=["Digital QR entry pass", "Class schedule & bookings", "eSewa / Khalti plan renewals", "Attendance streak tracking"], is_recommended=True, sort_order=1),
-            PricingPlan(product_id=member_app.id, name="White-Label App", tag="Your own Play Store & App Store brand", monthly_price_npr=0, yearly_discount_pct=0, capacity_label="Multi-branch ready", max_scale=None, features=["Published under your gym name", "Custom branding & push offers", "Body metrics & PT workout logs", "Dedicated onboarding"], is_recommended=False, is_custom_quote=True, sort_order=2),
+            PricingPlan(product_id=portal.id, name="Custom Build", tag="Tailored to your workflows", monthly_price_npr=0, yearly_discount_pct=0, capacity_label="Unlimited users", max_scale=None, features=["Custom modules & workflows", "Branded iOS & Android app", "OTP & role-based scoping", "Dedicated engineering support"], is_recommended=True, is_custom_quote=True, sort_order=2),
         ])
 
     # 4. Initial Testimonials
@@ -226,27 +164,27 @@ async def seed_database(db: AsyncSession) -> None:
     if not test_res.scalars().first():
         db.add_all([
             Testimonial(
-                quote="Renewals, dues, and attendance used to eat our entire morning. Zean Fitness turned front-desk admin into a 10-minute check.",
-                author_name="Aashish Sharma",
-                author_role="Owner, Peak Fitness",
-                city="Kathmandu",
-                product_label="Zean Fitness",
-                sort_order=1,
-            ),
-            Testimonial(
-                quote="Parents finally receive fee reminders and term results on time. Our administration saves at least two full days every month.",
+                quote="Parents finally receive attendance SMS, fee reminders, and term results on time. Our administration saves at least two full days every month.",
                 author_name="Sabina Karki",
                 author_role="Principal, Himalaya Public School",
                 city="Lalitpur",
-                product_label="Zean School",
+                product_label="Shaurya Software",
+                sort_order=1,
+            ),
+            Testimonial(
+                quote="Migrating years of messy student registers and fee Excel sheets into Shaurya Software took less than a week with zero disruption to classes.",
+                author_name="Bikram Adhikari",
+                author_role="Director, Valley Model Secondary School",
+                city="Bhaktapur",
+                product_label="Shaurya Software",
                 sort_order=2,
             ),
             Testimonial(
-                quote="Their engineers came on-site in Pokhara. Migrating years of messy Excel sheets took less than a week with zero downtime.",
-                author_name="Rajesh Thapa",
-                author_role="Director, Pokhara Sports Club",
+                quote="NEB marksheets and class-wise fee reconciliation used to take our team a whole week—now it is done in one afternoon.",
+                author_name="Prakash Gurung",
+                author_role="Accountant, Pokhara Academic College",
                 city="Pokhara",
-                product_label="Zean Fitness + Member App",
+                product_label="Shaurya Software + Parent Portal",
                 sort_order=3,
             ),
         ])
@@ -255,10 +193,10 @@ async def seed_database(db: AsyncSession) -> None:
     client_res = await db.execute(select(ClientLogo))
     if not client_res.scalars().first():
         db.add_all([
-            ClientLogo(name="Peak Fitness Kathmandu", city="Kathmandu", vertical="fitness", sort_order=1),
-            ClientLogo(name="Himalaya Public School", city="Lalitpur", vertical="education", sort_order=2),
-            ClientLogo(name="Pokhara Sports Club", city="Pokhara", vertical="fitness", sort_order=3),
-            ClientLogo(name="Everest Academy", city="Bhaktapur", vertical="education", sort_order=4),
+            ClientLogo(name="Himalaya Public School", city="Lalitpur", vertical="education", sort_order=1),
+            ClientLogo(name="Everest Academy", city="Kathmandu", vertical="education", sort_order=2),
+            ClientLogo(name="Valley Model Secondary", city="Bhaktapur", vertical="education", sort_order=3),
+            ClientLogo(name="Annapurna College", city="Pokhara", vertical="education", sort_order=4),
         ])
 
     # 6. Initial FAQs
@@ -276,8 +214,8 @@ async def seed_database(db: AsyncSession) -> None:
                 sort_order=2,
             ),
             FaqItem(
-                question="How does billing work—do you support NPR and local payment gateways?",
-                answer="All plans and engagements are billed transparently in NPR with VAT-ready invoices. Our platforms also support native eSewa, Khalti, Fonepay, and bank transfer integrations.",
+                question="How does billing work—do you support NPR invoicing?",
+                answer="All plans and engagements are billed transparently in NPR with VAT-ready invoices and direct bank transfer support tailored for Nepali institutions.",
                 sort_order=3,
             ),
             FaqItem(

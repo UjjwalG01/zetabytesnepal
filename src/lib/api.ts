@@ -52,7 +52,12 @@ export async function apiFetch<T>(
     try {
       const data = await res.json();
       if (typeof data?.detail === "string") msg = data.detail;
-      else if (Array.isArray(data?.detail) && data.detail[0]?.msg) msg = data.detail[0].msg;
+      else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
+        const first = data.detail[0];
+        const field = Array.isArray(first.loc) ? first.loc[first.loc.length - 1] : null;
+        const clean = String(first.msg).replace(/^Value error,\s*/i, "");
+        msg = field && field !== "body" ? `${field}: ${clean}` : clean;
+      }
     } catch {
       /* ignore */
     }

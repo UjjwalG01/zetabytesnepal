@@ -77,7 +77,7 @@ export function ProductTransitionProvider({ children }: { children: ReactNode })
               initial={{ opacity: 0 }}
               animate={{ opacity: phase === "expanding" ? 0.85 : 1 }}
               transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
-              className="absolute inset-0 bg-[#F4F6FA]"
+              className="absolute inset-0 bg-[#F4F6FA] dark:bg-[#05070C]"
             />
 
             {/* Expanding card from exact clicked DOMRect to full viewport */}
@@ -116,7 +116,7 @@ export function ProductTransitionProvider({ children }: { children: ReactNode })
                   initial={{ opacity: 0.08 }}
                   animate={{ opacity: phase === "expanding" ? 0.35 : 0.96 }}
                   transition={{ duration: 0.38, ease: [0.76, 0, 0.24, 1] }}
-                  className="absolute inset-0 bg-[#F4F6FA]"
+                  className="absolute inset-0 bg-[#F4F6FA] dark:bg-[#05070C]"
                 />
                 {/* Subtle centered product wordmark pulse during handoff */}
                 <motion.div
@@ -128,7 +128,7 @@ export function ProductTransitionProvider({ children }: { children: ReactNode })
                   transition={{ duration: 0.25 }}
                   className="absolute inset-0 flex items-center justify-center"
                 >
-                  <span className="font-heading text-2xl font-bold tracking-tight text-[#0D0E12] sm:text-4xl">
+                  <span className="font-heading text-2xl font-bold tracking-tight text-[#0D0E12] dark:text-white sm:text-4xl">
                     {snapshot.title}
                   </span>
                 </motion.div>

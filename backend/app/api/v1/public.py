@@ -1,9 +1,13 @@
+from email.message import EmailMessage
+import logging
+import smtplib
 from urllib.parse import quote
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.config import settings
 from app.core.rate_limit import lead_rate_limiter
 from app.db.session import get_db
 from app.models.cms import ClientLogo, FaqItem, Lead, Post, Product, SiteSetting, TeamMember, Testimonial
@@ -21,6 +25,35 @@ from app.schemas.cms import (
 )
 
 router = APIRouter(prefix="/public", tags=["public"])
+logger = logging.getLogger(__name__)
+
+
+def _notify_admin_lead_email(
+    to_email: str,
+    reply_to: str | None,
+    subject: str,
+    body: str,
+) -> None:
+    if not settings.SMTP_HOST or not to_email:
+        return
+    try:
+        msg = EmailMessage()
+        sender = settings.SMTP_FROM_EMAIL or settings.SMTP_USER or settings.SEED_ADMIN_EMAIL
+        msg["From"] = sender
+        msg["To"] = to_email
+        if reply_to:
+            msg["Reply-To"] = reply_to
+        msg["Subject"] = subject
+        msg.set_content(body)
+
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
+            if settings.SMTP_USE_TLS:
+                server.starttls()
+            if settings.SMTP_USER and settings.SMTP_PASSWORD:
+                server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            server.send_message(msg)
+    except Exception:
+        logger.exception("Failed to send new lead notification email")
 
 
 @router.get("/bootstrap", response_model=PublicBootstrapOut)
@@ -114,6 +147,7 @@ async def get_public_post(slug: str, db: AsyncSession = Depends(get_db)) -> Post
 async def submit_lead(
     payload: PublicLeadCreate,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> PublicLeadResponse:
     # Silent honeypot rejection for bots
@@ -152,8 +186,9 @@ async def submit_lead(
         f"• *Ref:* #ZB-{lead.id}",
         f"• *Organization:* {lead.organization}",
         f"• *Contact:* {lead.contact_name}",
-        f"• *Phone:* {lead.phone}",
     ]
+    if lead.phone:
+        lines.append(f"• *Phone:* {lead.phone}")
     if lead.email:
         lines.append(f"• *Email:* {lead.email}")
     if lead.product_slug:
@@ -166,6 +201,32 @@ async def submit_lead(
     message_text = "\n".join(lines)
     whatsapp_url = f"https://wa.me/{whatsapp_number}?text={quote(message_text)}"
     summary = f"Saved inquiry #ZB-{lead.id} for {lead.organization}."
+
+    notify_to = site_settings.email if site_settings and site_settings.email else settings.SEED_ADMIN_EMAIL
+    if settings.SMTP_HOST and notify_to:
+        email_subject = f"New Website Inquiry #ZB-{lead.id} — {lead.organization} ({lead.contact_name})"
+        email_lines = [
+            f"New {lead.source} submission received on Zetabytes Nepal:",
+            "",
+            f"Reference: #ZB-{lead.id}",
+            f"Organization: {lead.organization}",
+            f"Contact Name: {lead.contact_name}",
+            f"Email: {lead.email or 'Not provided'}",
+            f"Phone: {lead.phone or 'Not provided'}",
+            f"Topic: {lead.topic or 'General'}",
+            f"Product: {lead.product_slug or 'N/A'}",
+            f"Plan: {lead.plan_label or 'N/A'}",
+            "",
+            "Message:",
+            lead.message or "(No message provided)",
+        ]
+        background_tasks.add_task(
+            _notify_admin_lead_email,
+            notify_to,
+            lead.email,
+            email_subject,
+            "\n".join(email_lines),
+        )
 
     return PublicLeadResponse(
         id=lead.id,

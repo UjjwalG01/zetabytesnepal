@@ -244,7 +244,7 @@ export function TrialModal() {
                       id="company"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Peak Fitness Kathmandu"
+                      placeholder="Himalaya Public School"
                       aria-invalid={!!errors.company}
                     />
                     {errors.company && <FieldError msg={errors.company} />}
@@ -280,7 +280,7 @@ export function TrialModal() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@company.com"
+                      placeholder="principal@school.edu.np"
                       aria-invalid={!!errors.email}
                     />
                     {errors.email && <FieldError msg={errors.email} />}

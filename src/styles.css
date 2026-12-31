@@ -45,38 +45,61 @@
 :root {
   --radius: 0.75rem;
 
-  /* Warm ghee-tinted background */
-  --background: oklch(0.977 0.006 80);
-  /* ~#FAF8F5 */
-  --surface: oklch(0.985 0.005 80);
-  /* ~#FDFBF7 */
-  --foreground: oklch(0.18 0.04 275);
+  /* Crisp Enterprise White & Cool Slate surfaces (Stripe style) */
+  --background: #ffffff;
+  --surface: #f6f8fb;
+  --foreground: #0a192f;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.04 275);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.04 275);
+  --card: #ffffff;
+  --card-foreground: #0a192f;
+  --popover: #ffffff;
+  --popover-foreground: #0a192f;
 
-  /* Solid brand colors #5D46D8 primary, #6366F1 accent */
-  --brand: oklch(0.48 0.2 285);
-  /* #5D46D8 */
-  --brand-2: oklch(0.58 0.18 275);
-  /* #6366F1 */
-  --brand-foreground: oklch(0.99 0 0);
+  /* Zetabytes Nepal Brand System: Midnight Navy & Crisp Cobalt */
+  --brand: #2563eb;
+  --brand-2: #0a192f;
+  --brand-foreground: #ffffff;
 
-  --primary: oklch(0.48 0.2 285);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.02 285);
-  --secondary-foreground: oklch(0.3 0.15 285);
-  --muted: oklch(0.955 0.012 80);
-  --muted-foreground: oklch(0.5 0.03 275);
-  --accent: oklch(0.94 0.04 285);
-  --accent-foreground: oklch(0.3 0.15 285);
+  --primary: #0a192f;
+  --primary-foreground: #ffffff;
+  --secondary: #eff6ff;
+  --secondary-foreground: #0a192f;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #eff6ff;
+  --accent-foreground: #0a192f;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.9 0.012 80);
-  --input: oklch(0.9 0.012 80);
-  --ring: oklch(0.48 0.2 285);
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
+}
+
+.dark {
+  --background: #05070c;
+  --surface: #090d16;
+  --foreground: #ffffff;
+
+  --card: #101622;
+  --card-foreground: #ffffff;
+  --popover: #101622;
+  --popover-foreground: #ffffff;
+
+  --brand: #3b82f6;
+  --brand-2: #2563eb;
+  --brand-foreground: #ffffff;
+
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #151e30;
+  --secondary-foreground: #f1f5f9;
+  --muted: #111827;
+  --muted-foreground: #cbd5e1;
+  --accent: #151e30;
+  --accent-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: #3b82f6;
 }
 
 @layer base {
@@ -93,6 +116,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1,
@@ -120,4 +144,81 @@
 
 @utility animate-fade-up {
   animation: zeta-fade-up 0.5s ease-out both;
+}
+
+@keyframes orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.orbit-ring-cw {
+  animation: orbit-cw 28s linear infinite;
+}
+
+.orbit-counter-ccw {
+  animation: orbit-ccw 28s linear infinite;
+}
+
+.orbit-ring-ccw {
+  animation: orbit-ccw 42s linear infinite;
+}
+
+.orbit-counter-cw {
+  animation: orbit-cw 42s linear infinite;
+}
+
+.orbit-system:hover .orbit-ring-cw,
+.orbit-system:hover .orbit-counter-ccw,
+.orbit-system:hover .orbit-ring-ccw,
+.orbit-system:hover .orbit-counter-cw {
+  animation-play-state: paused;
+}
+
+/* Client Voices Infinite Horizontal Marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-container {
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring-cw,
+  .orbit-counter-ccw,
+  .orbit-ring-ccw,
+  .orbit-counter-cw,
+  .marquee-track {
+    animation: none;
+  }
 }

@@ -2,10 +2,8 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
-  Fingerprint,
   GraduationCap,
   BookOpen,
-  QrCode,
   CheckCircle2,
 } from "lucide-react";
 import { PRODUCTS, type ProductSlug } from "@/lib/site";
@@ -22,42 +20,24 @@ type ProductVisualSpec = {
   gradient: string;
 };
 
-const PRODUCT_SPECS: Record<ProductSlug, ProductVisualSpec> = {
-  "zean-fitness": {
-    code: "01",
-    verticalLabel: "GYM & CLUB OS",
-    tagline: "Automate gate check-ins, PT rosters, and eSewa/Khalti renewals.",
-    specs: ["ZKTeco / QR Gates", "Auto Renewals"],
-    priceHint: "From NPR 1,999/mo",
-    accent: "#3D3AE5",
-    gradient: "linear-gradient(135deg, #10162F 0%, #1D2A6B 55%, #3D3AE5 100%)",
-  },
+const PRODUCT_SPECS: Record<string, ProductVisualSpec> = {
   "zean-school": {
-    code: "02",
-    verticalLabel: "SCHOOL ERP",
+    code: "01",
+    verticalLabel: "SCHOOL MANAGEMENT",
     tagline: "Run admissions, parent SMS attendance, marksheets, and fee ledgers.",
     specs: ["NEB / GPA Grading", "Parent SMS"],
     priceHint: "From NPR 3,999/mo",
-    accent: "#0F766E",
-    gradient: "linear-gradient(135deg, #0D1B2A 0%, #1B3A4B 55%, #0F766E 100%)",
+    accent: "#2563EB",
+    gradient: "linear-gradient(135deg, #071222 0%, #0A192F 55%, #2563EB 100%)",
   },
   "student-portal": {
-    code: "03",
+    code: "02",
     verticalLabel: "CAMPUS PORTAL",
     tagline: "White-labeled web & mobile access for students and guardians.",
     specs: ["Homework & Results", "Online Receipts"],
     priceHint: "From NPR 1,999/mo",
-    accent: "#1E1B84",
-    gradient: "linear-gradient(135deg, #18181B 0%, #312E81 60%, #4F46E5 100%)",
-  },
-  "zean-member-app": {
-    code: "04",
-    verticalLabel: "MEMBER MOBILE",
-    tagline: "Digital QR entry passes, class bookings, and workout streaks.",
-    specs: ["Instant QR Entry", "In-App Renewals"],
-    priceHint: "From NPR 1,499/mo",
-    accent: "#059669",
-    gradient: "linear-gradient(135deg, #090D16 0%, #1E293B 55%, #059669 100%)",
+    accent: "#0A192F",
+    gradient: "linear-gradient(135deg, #0A192F 0%, #112240 60%, #2563EB 100%)",
   },
 };
 
@@ -67,20 +47,32 @@ export function ProductCardGrid() {
 
   const items =
     cms?.products && cms.products.length > 0
-      ? cms.products.map((p) => {
+      ? cms.products.map((p, idx) => {
           const slug = p.slug as ProductSlug;
-          const base = PRODUCT_SPECS[slug] ?? PRODUCT_SPECS["zean-fitness"];
+          const isPortal = slug.includes("portal") || p.name.toLowerCase().includes("portal");
+          const fallback = isPortal ? PRODUCT_SPECS["student-portal"] : PRODUCT_SPECS["zean-school"];
+          const rawCategory = (p.category || "").trim();
+          const isGenericCategory = !rawCategory || /^saas(\s+platform)?$|^software$/i.test(rawCategory);
+          const spec: ProductVisualSpec = {
+            ...fallback,
+            code: p.code || String(idx + 1).padStart(2, "0"),
+            verticalLabel: isGenericCategory ? fallback.verticalLabel : rawCategory.toUpperCase(),
+            specs: [
+              p.highlights?.[0] || fallback.specs[0],
+              p.highlights?.[1] || fallback.specs[1],
+            ],
+          };
           return {
             slug,
             name: p.name,
-            tagline: p.short_desc || base.tagline,
-            priceHint: p.starting_price_label || base.priceHint,
+            tagline: p.short_desc || fallback.tagline,
+            priceHint: p.starting_price_label || fallback.priceHint,
             coverImageUrl: p.cover_image_url,
-            spec: base,
+            spec,
           };
         })
       : PRODUCTS.map((p) => {
-          const base = PRODUCT_SPECS[p.slug];
+          const base = PRODUCT_SPECS[p.slug] ?? PRODUCT_SPECS["zean-school"];
           return {
             slug: p.slug,
             name: p.name,
@@ -131,6 +123,8 @@ function ZetaProductCard({
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const { openProductWithTransition } = useProductTransition();
+  const isPortal = slug.includes("portal") || name.toLowerCase().includes("portal");
+  const displayImageUrl = coverImageUrl || (!isPortal ? "/product-shaurya-desk.jpg" : null);
 
   const handleOpen = () => {
     const el = cardRef.current;
@@ -141,7 +135,7 @@ function ZetaProductCard({
       title: name,
       accent: spec.accent,
       gradient: spec.gradient,
-      imageUrl: coverImageUrl,
+      imageUrl: displayImageUrl,
       rect: {
         top: rect.top,
         left: rect.left,
@@ -162,12 +156,12 @@ function ZetaProductCard({
       }}
       transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
       onClick={handleOpen}
-      className="group relative flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#0D9488]/50 hover:shadow-[0_18px_40px_-20px_rgba(14,38,43,0.22)]"
+      className="group relative flex cursor-pointer flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB]/45 hover:shadow-[0_18px_40px_-20px_rgba(10,25,47,0.22)] dark:border-white/12 dark:bg-[#101622] dark:hover:border-[#38BDF8]/45 dark:hover:shadow-[0_20px_44px_-20px_rgba(0,0,0,0.65)]"
     >
       {/* Top Architectural Index Row */}
       <div>
         <div className="flex items-center justify-between pb-3">
-          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#0D9488]">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#2563EB] dark:text-[#38BDF8]">
             {spec.code}
           </span>
           <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-slate-400">
@@ -175,11 +169,11 @@ function ZetaProductCard({
           </span>
         </div>
 
-        {/* Inset Framed Domain-Native Micro-UI Preview */}
-        <div className="relative h-32 w-full overflow-hidden rounded-xl border border-slate-200/80 bg-[#F6F7FB]">
-          {coverImageUrl ? (
+        {/* Inset Framed Product Picture / Micro-UI Preview */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-[#F6F7FB] dark:border-white/12 dark:bg-[#081326]">
+          {displayImageUrl ? (
             <img
-              src={coverImageUrl}
+              src={displayImageUrl}
               alt={name}
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
@@ -189,17 +183,17 @@ function ZetaProductCard({
         </div>
 
         {/* Title & Concise Narrative */}
-        <h3 className="mt-4 font-heading text-[18px] font-bold tracking-tight text-[#0D0E12] transition-colors group-hover:text-[#0D9488]">
+        <h3 className="mt-4 font-heading text-[18px] font-bold tracking-tight text-[#0D0E12] transition-colors group-hover:text-[#2563EB] dark:text-white dark:group-hover:text-[#38BDF8]">
           {name}
         </h3>
-        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-500">
+        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-500 dark:text-slate-300">
           {tagline}
         </p>
 
         {/* Minimal Spec Line (No pill clutter) */}
-        <div className="mt-3 flex items-center gap-2 font-mono text-[10.5px] text-slate-500">
+        <div className="mt-3 flex items-center gap-2 font-mono text-[10.5px] text-slate-500 dark:text-slate-300">
           <span className="truncate">{spec.specs[0]}</span>
-          <span className="text-slate-300" aria-hidden>
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden>
             |
           </span>
           <span className="truncate">{spec.specs[1]}</span>
@@ -207,9 +201,9 @@ function ZetaProductCard({
       </div>
 
       {/* Bottom Price + Circular Action Button */}
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-        <span className="font-mono text-[11.5px] font-medium text-slate-700">{priceHint}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-200 group-hover:border-[#0E262B] group-hover:bg-[#0E262B] group-hover:text-white">
+      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/12">
+        <span className="font-mono text-[11.5px] font-medium text-slate-700 dark:text-slate-200">{priceHint}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-200 group-hover:border-[#0A192F] group-hover:bg-[#0A192F] group-hover:text-white dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:group-hover:border-[#38BDF8] dark:group-hover:bg-[#38BDF8] dark:group-hover:text-[#060D1A]">
           <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
       </div>
@@ -219,64 +213,11 @@ function ZetaProductCard({
 
 /* Each product gets its own authentic miniature interface artifact */
 function MicroUiArtifact({ slug }: { slug: ProductSlug }) {
-  if (slug === "zean-fitness") {
+  if (slug.includes("portal")) {
     return (
       <div className="flex h-full flex-col justify-between p-3.5 transition-transform duration-300 group-hover:scale-[1.02]">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#3D3AE5]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#3D3AE5]">
-            <Fingerprint className="h-3 w-3" /> GATE #01
-          </span>
-          <span className="font-mono text-[9.5px] text-emerald-600">● 0.3s OK</span>
-        </div>
-        <div className="rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-800">
-            <span>Sanjay Rai</span>
-            <span className="font-mono text-[10px] text-emerald-600">ACTIVE</span>
-          </div>
-          <div className="mt-2 flex items-end gap-1">
-            {[40, 65, 52, 80, 72, 95, 88].map((h, i) => (
-              <span
-                key={i}
-                style={{ height: `${Math.round(h * 0.24)}px` }}
-                className={`flex-1 rounded-xs ${i === 5 ? "bg-[#3D3AE5]" : "bg-slate-200"}`}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (slug === "zean-school") {
-    return (
-      <div className="flex h-full flex-col justify-between p-3.5 transition-transform duration-300 group-hover:scale-[1.02]">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-600/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-teal-700">
-            <GraduationCap className="h-3 w-3" /> GRADE 10-A
-          </span>
-          <span className="font-mono text-[9.5px] text-slate-400">10:15 AM</span>
-        </div>
-        <div className="space-y-1.5 rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-slate-800">Attendance</span>
-            <span className="font-mono text-[11px] font-bold text-teal-700">96.8%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full w-[94%] rounded-full bg-teal-600" />
-          </div>
-          <div className="flex items-center gap-1 font-mono text-[9.5px] text-slate-500">
-            <CheckCircle2 className="h-3 w-3 text-emerald-500" /> Parent SMS alerts sent
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (slug === "student-portal") {
-    return (
-      <div className="flex h-full flex-col justify-between p-3.5 transition-transform duration-300 group-hover:scale-[1.02]">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-indigo-700">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#2563EB]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#2563EB]">
             <BookOpen className="h-3 w-3" /> TERM 2
           </span>
           <span className="font-mono text-[9.5px] text-emerald-600">FEE PAID</span>
@@ -284,11 +225,11 @@ function MicroUiArtifact({ slug }: { slug: ProductSlug }) {
         <div className="rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
           <div className="flex items-baseline justify-between">
             <span className="text-[11px] font-semibold text-slate-800">Aarav Shrestha</span>
-            <span className="font-mono text-xs font-bold text-[#1E1B84]">GPA 3.85</span>
+            <span className="font-mono text-xs font-bold text-[#0A192F]">GPA 3.85</span>
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 font-mono text-[9.5px] text-slate-500">
             <span>Receipt #8801</span>
-            <span className="text-indigo-600">eSewa ✓</span>
+            <span className="text-[#2563EB]">Paid ✓</span>
           </div>
         </div>
       </div>
@@ -298,26 +239,21 @@ function MicroUiArtifact({ slug }: { slug: ProductSlug }) {
   return (
     <div className="flex h-full flex-col justify-between p-3.5 transition-transform duration-300 group-hover:scale-[1.02]">
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-emerald-700">
-          <QrCode className="h-3 w-3" /> QR PASS
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#2563EB]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#2563EB]">
+          <GraduationCap className="h-3 w-3" /> GRADE 10-A
         </span>
-        <span className="font-mono text-[9.5px] text-slate-400">14d STREAK</span>
+        <span className="font-mono text-[9.5px] text-slate-400">10:15 AM</span>
       </div>
-      <div className="flex items-center justify-between gap-2.5 rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
-        <div>
-          <div className="text-[11px] font-semibold text-slate-800">Digital Entry</div>
-          <div className="mt-0.5 font-mono text-[9.5px] text-slate-500">Valid · Premium</div>
+      <div className="space-y-1.5 rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-semibold text-slate-800">Attendance</span>
+          <span className="font-mono text-[11px] font-bold text-[#2563EB]">96.8%</span>
         </div>
-        <div className="grid h-9 w-9 shrink-0 grid-cols-3 gap-0.5 rounded bg-slate-900 p-1.5">
-          <span className="bg-white" />
-          <span className="bg-white/25" />
-          <span className="bg-white" />
-          <span className="bg-white/25" />
-          <span className="bg-emerald-400" />
-          <span className="bg-white/25" />
-          <span className="bg-white" />
-          <span className="bg-white" />
-          <span className="bg-white/25" />
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full w-[94%] rounded-full bg-[#2563EB]" />
+        </div>
+        <div className="flex items-center gap-1 font-mono text-[9.5px] text-slate-500">
+          <CheckCircle2 className="h-3 w-3 text-emerald-500" /> Parent SMS alerts sent
         </div>
       </div>
     </div>

@@ -51,6 +51,9 @@ import {
   MessageCircle,
   StickyNote,
   HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  X,
 } from "lucide-react";
 
 export const Route = createFileRoute("/$portal")({
@@ -67,17 +70,24 @@ export const Route = createFileRoute("/$portal")({
 
 type TabKey = "leads" | "settings" | "products" | "pricing" | "team" | "faqs" | "testimonials" | "posts" | "media";
 
-const TABS: { id: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const TABS: {
+  id: TabKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  hidden?: boolean;
+}[] = [
   { id: "leads", label: "Leads & CRM", icon: Inbox },
   { id: "settings", label: "Site Settings", icon: Settings },
   { id: "products", label: "Products", icon: Package },
   { id: "pricing", label: "NPR Pricing", icon: CreditCard },
-  { id: "team", label: "Team", icon: Users },
+  { id: "team", label: "Team", icon: Users, hidden: true },
   { id: "faqs", label: "FAQs", icon: HelpCircle },
   { id: "testimonials", label: "Testimonials & Clients", icon: MessageSquareQuote },
-  { id: "posts", label: "Blog & Case Studies", icon: FileText },
-  { id: "media", label: "Media Library", icon: ImageIcon },
+  { id: "posts", label: "Blog & Case Studies", icon: FileText, hidden: true },
+  { id: "media", label: "Media Library", icon: ImageIcon, hidden: true },
 ];
+
+const VISIBLE_TABS = TABS.filter((t) => !t.hidden);
 
 function AdminPage() {
   const [token, setToken] = useState<string | null>(() => getAccessToken());
@@ -121,7 +131,7 @@ function AdminPage() {
         </div>
 
         <nav className="flex-1 space-y-1 p-3">
-          {TABS.map((t) => {
+          {VISIBLE_TABS.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
             return (
@@ -183,7 +193,7 @@ function AdminPage() {
               onChange={(e) => setTab(e.target.value as TabKey)}
               className="h-8 rounded-md border border-border bg-background px-2 text-xs"
             >
-              {TABS.map((t) => (
+              {VISIBLE_TABS.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.label}
                 </option>
@@ -329,8 +339,9 @@ function AdminLogin({
 function LeadsPanel() {
   const qc = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [expandedLeadId, setExpandedLeadId] = useState<number | null>(null);
   const [replyingLeadId, setReplyingLeadId] = useState<number | null>(null);
-  const [replyChannel, setReplyChannel] = useState<"whatsapp" | "email" | "note">("whatsapp");
+  const [replyChannel, setReplyChannel] = useState<"whatsapp" | "email" | "note">("email");
   const [replySubject, setReplySubject] = useState("");
   const [replyBody, setReplyBody] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
@@ -363,6 +374,10 @@ function LeadsPanel() {
   };
 
   const openReply = (lead: LeadDTO, channel: "whatsapp" | "email" | "note") => {
+    if (replyingLeadId === lead.id && replyChannel === channel) {
+      setReplyingLeadId(null);
+      return;
+    }
     setReplyingLeadId(lead.id);
     setReplyChannel(channel);
     setReplySubject(`Re: Your inquiry with Zetabytes Nepal (#ZB-${lead.id})`);
@@ -462,189 +477,252 @@ function LeadsPanel() {
           No leads yet. Submit a Trial or Contact form on the public website to see them here.
         </div>
       ) : (
-        <div className="space-y-3">
-          {leads.map((lead) => (
-            <div key={lead.id} className="rounded-xl border border-border bg-card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-muted-foreground">#ZB-{lead.id}</span>
-                    <span className="rounded bg-surface px-2 py-0.5 font-mono text-[10px] uppercase text-foreground">
-                      {lead.source}
-                    </span>
-                    {lead.product_slug && (
-                      <span className="rounded bg-brand/10 px-2 py-0.5 font-mono text-[10px] text-brand">
-                        {lead.product_slug}
-                      </span>
-                    )}
-                    <span className="font-mono text-[10px] text-muted-foreground">
-                      {new Date(lead.created_at).toLocaleString()}
-                    </span>
-                  </div>
-                  <h3 className="mt-1.5 font-heading text-base font-bold text-foreground">
-                    {lead.organization} — {lead.contact_name}
-                  </h3>
-                  <div className="mt-1 flex flex-wrap gap-3 font-mono text-xs text-muted-foreground">
-                    <span>{lead.phone}</span>
-                    {lead.email && <span>{lead.email}</span>}
-                    {lead.plan_label && <span>Plan: {lead.plan_label}</span>}
-                  </div>
-                  {lead.message && (
-                    <p className="mt-2 rounded-lg bg-surface/60 p-3 text-xs text-foreground/90">
-                      {lead.message}
-                    </p>
-                  )}
-                </div>
+        <div className="space-y-2.5">
+          {leads.map((lead) => {
+            const isExpanded = expandedLeadId === lead.id;
+            const isReplying = replyingLeadId === lead.id;
+            const replyCount = lead.replies?.length ?? 0;
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs"
-                    onClick={() => openReply(lead, "whatsapp")}
+            return (
+              <div key={lead.id} className="rounded-xl border border-border bg-card p-4 transition-colors">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setExpandedLeadId(isExpanded ? null : lead.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setExpandedLeadId(isExpanded ? null : lead.id);
+                      }
+                    }}
+                    className="min-w-0 flex-1 cursor-pointer"
                   >
-                    <MessageCircle className="mr-1.5 h-3.5 w-3.5 text-emerald-600" /> WhatsApp
-                  </Button>
-                  {lead.email && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs text-muted-foreground">#ZB-{lead.id}</span>
+                      <span className="rounded bg-surface px-2 py-0.5 font-mono text-[10px] uppercase text-foreground">
+                        {lead.source}
+                      </span>
+                      {lead.product_slug && (
+                        <span className="rounded bg-brand/10 px-2 py-0.5 font-mono text-[10px] text-brand">
+                          {lead.product_slug}
+                        </span>
+                      )}
+                      {replyCount > 0 && (
+                        <span className="rounded-full bg-[#0D9488]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0D9488]">
+                          {replyCount} {replyCount === 1 ? "reply" : "replies"}
+                        </span>
+                      )}
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {new Date(lead.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 font-heading text-sm font-bold text-foreground sm:text-base">
+                      {lead.organization} — {lead.contact_name}
+                    </h3>
+                    <div className="mt-0.5 flex flex-wrap gap-3 font-mono text-xs text-muted-foreground">
+                      {lead.email && <span>{lead.email}</span>}
+                      {lead.phone && <span>{lead.phone}</span>}
+                      {lead.plan_label && <span>Plan: {lead.plan_label}</span>}
+                    </div>
+                    {lead.message && !isExpanded && (
+                      <p className="mt-1.5 truncate text-xs text-muted-foreground">
+                        {lead.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {lead.email && (
+                      <Button
+                        size="sm"
+                        variant={isReplying && replyChannel === "email" ? "default" : "outline"}
+                        className="h-8 text-xs"
+                        onClick={() => openReply(lead, "email")}
+                      >
+                        <Mail className="mr-1.5 h-3.5 w-3.5" /> Email
+                      </Button>
+                    )}
+                    {lead.phone && (
+                      <Button
+                        size="sm"
+                        variant={isReplying && replyChannel === "whatsapp" ? "default" : "outline"}
+                        className="h-8 text-xs"
+                        onClick={() => openReply(lead, "whatsapp")}
+                      >
+                        <MessageCircle className="mr-1.5 h-3.5 w-3.5 text-emerald-600" /> WhatsApp
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant={isReplying && replyChannel === "note" ? "default" : "ghost"}
+                      className="h-8 text-xs"
+                      onClick={() => openReply(lead, "note")}
+                    >
+                      <StickyNote className="mr-1 h-3.5 w-3.5" /> Note
+                    </Button>
+                    <select
+                      value={lead.status}
+                      onChange={(e) => updateLead(lead.id, { status: e.target.value as LeadStatus })}
+                      className="h-8 rounded-md border border-border bg-background px-2 text-xs font-medium"
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="demo_scheduled">Demo Scheduled</option>
+                      <option value="won">Won</option>
+                      <option value="archived">Archived</option>
+                    </select>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 text-xs"
-                      onClick={() => openReply(lead, "email")}
+                      className="h-8 px-2.5 text-xs"
+                      onClick={() => {
+                        if (isExpanded || isReplying) {
+                          setExpandedLeadId(null);
+                          setReplyingLeadId(null);
+                        } else {
+                          setExpandedLeadId(lead.id);
+                        }
+                      }}
                     >
-                      <Mail className="mr-1.5 h-3.5 w-3.5 text-brand" /> Email
+                      {isExpanded || isReplying ? (
+                        <>
+                          Close <ChevronUp className="ml-1 h-3.5 w-3.5" />
+                        </>
+                      ) : (
+                        <>
+                          Details <ChevronDown className="ml-1 h-3.5 w-3.5" />
+                        </>
+                      )}
                     </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 text-xs"
-                    onClick={() => openReply(lead, "note")}
-                  >
-                    <StickyNote className="mr-1 h-3.5 w-3.5" /> Note
-                  </Button>
-                  <select
-                    value={lead.status}
-                    onChange={(e) => updateLead(lead.id, { status: e.target.value as LeadStatus })}
-                    className="h-8 rounded-md border border-border bg-background px-2.5 text-xs font-medium"
-                  >
-                    <option value="new">New</option>
-                    <option value="contacted">Contacted</option>
-                    <option value="demo_scheduled">Demo Scheduled</option>
-                    <option value="won">Won</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 px-2 text-destructive hover:text-destructive"
-                    onClick={() => deleteLead(lead.id)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Inline Reply Composer */}
-              {replyingLeadId === lead.id && (
-                <form
-                  onSubmit={(e) => submitReply(e, lead)}
-                  className="mt-4 space-y-3 rounded-lg border border-brand/40 bg-background p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex gap-1.5">
-                      {(["whatsapp", "email", "note"] as const).map((ch) => (
-                        <button
-                          key={ch}
-                          type="button"
-                          disabled={ch === "email" && !lead.email}
-                          onClick={() => setReplyChannel(ch)}
-                          className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors disabled:opacity-40 ${
-                            replyChannel === ch
-                              ? "bg-foreground text-background"
-                              : "bg-surface text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          {ch === "note" ? "Internal Note" : ch}
-                        </button>
-                      ))}
-                    </div>
                     <Button
-                      type="button"
+                      size="sm"
                       variant="ghost"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => setReplyingLeadId(null)}
+                      className="h-8 px-2 text-destructive hover:text-destructive"
+                      onClick={() => deleteLead(lead.id)}
                     >
-                      Cancel
+                      <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
-
-                  {replyChannel === "email" && (
-                    <Input
-                      placeholder="Email subject"
-                      value={replySubject}
-                      onChange={(e) => setReplySubject(e.target.value)}
-                    />
-                  )}
-                  <Textarea
-                    required
-                    rows={3}
-                    placeholder={
-                      replyChannel === "note"
-                        ? "Add an internal follow-up note…"
-                        : `Write your ${replyChannel} reply to ${lead.contact_name}…`
-                    }
-                    value={replyBody}
-                    onChange={(e) => setReplyBody(e.target.value)}
-                  />
-                  <div className="flex justify-end">
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={sendingReply}
-                      className="bg-foreground text-background"
-                    >
-                      <Send className="mr-1.5 h-3.5 w-3.5" />
-                      {sendingReply
-                        ? "Sending…"
-                        : replyChannel === "whatsapp"
-                          ? "Log & Open WhatsApp"
-                          : replyChannel === "email"
-                            ? "Send Email Reply"
-                            : "Save Note"}
-                    </Button>
-                  </div>
-                </form>
-              )}
-
-              {/* Reply History Timeline */}
-              {lead.replies && lead.replies.length > 0 && (
-                <div className="mt-4 space-y-2 border-t border-border pt-3">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Activity & Replies ({lead.replies.length})
-                  </div>
-                  {lead.replies.map((r) => (
-                    <div
-                      key={r.id}
-                      className="rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                        <span className="font-mono uppercase text-foreground">
-                          {r.channel} · {r.delivery_status}
-                        </span>
-                        <span>
-                          {r.sent_by} · {new Date(r.created_at).toLocaleString()}
-                        </span>
-                      </div>
-                      {r.subject && <div className="mt-1 font-medium text-foreground">{r.subject}</div>}
-                      <p className="mt-1 whitespace-pre-wrap text-foreground/85">{r.body}</p>
-                    </div>
-                  ))}
                 </div>
-              )}
-            </div>
-          ))}
+
+                {/* Expanded Message Body */}
+                {isExpanded && lead.message && (
+                  <p className="mt-3 whitespace-pre-wrap rounded-lg bg-surface/60 p-3 text-xs text-foreground/90">
+                    {lead.message}
+                  </p>
+                )}
+
+                {/* Inline Reply Composer */}
+                {isReplying && (
+                  <form
+                    onSubmit={(e) => submitReply(e, lead)}
+                    className="mt-3 space-y-3 rounded-lg border border-brand/40 bg-background p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex gap-1.5">
+                        {(["email", "whatsapp", "note"] as const).map((ch) => (
+                          <button
+                            key={ch}
+                            type="button"
+                            disabled={(ch === "email" && !lead.email) || (ch === "whatsapp" && !lead.phone)}
+                            onClick={() => setReplyChannel(ch)}
+                            className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors disabled:opacity-40 ${
+                              replyChannel === ch
+                                ? "bg-foreground text-background"
+                                : "bg-surface text-muted-foreground hover:text-foreground"
+                            }`}
+                          >
+                            {ch === "note" ? "Internal Note" : ch}
+                          </button>
+                        ))}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 gap-1 text-xs"
+                        onClick={() => setReplyingLeadId(null)}
+                      >
+                        <X className="h-3.5 w-3.5" /> Close
+                      </Button>
+                    </div>
+
+                    {replyChannel === "email" && (
+                      <Input
+                        placeholder="Email subject"
+                        value={replySubject}
+                        onChange={(e) => setReplySubject(e.target.value)}
+                      />
+                    )}
+                    <Textarea
+                      required
+                      rows={3}
+                      placeholder={
+                        replyChannel === "note"
+                          ? "Add an internal follow-up note…"
+                          : `Write your ${replyChannel} reply to ${lead.contact_name}…`
+                      }
+                      value={replyBody}
+                      onChange={(e) => setReplyBody(e.target.value)}
+                    />
+                    <div className="flex justify-end">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={sendingReply}
+                        className="bg-foreground text-background"
+                      >
+                        <Send className="mr-1.5 h-3.5 w-3.5" />
+                        {sendingReply
+                          ? "Sending…"
+                          : replyChannel === "whatsapp"
+                            ? "Log & Open WhatsApp"
+                            : replyChannel === "email"
+                              ? "Send Email Reply"
+                              : "Save Note"}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Collapsible Reply History Timeline (only shown when expanded) */}
+                {isExpanded && lead.replies && lead.replies.length > 0 && (
+                  <div className="mt-3 space-y-2 border-t border-border pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        Activity &amp; Replies ({lead.replies.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedLeadId(null)}
+                        className="text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                      >
+                        Collapse
+                      </button>
+                    </div>
+                    {lead.replies.map((r) => (
+                      <div
+                        key={r.id}
+                        className="rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                          <span className="font-mono uppercase text-foreground">
+                            {r.channel} · {r.delivery_status}
+                          </span>
+                          <span>
+                            {r.sent_by} · {new Date(r.created_at).toLocaleString()}
+                          </span>
+                        </div>
+                        {r.subject && <div className="mt-1 font-medium text-foreground">{r.subject}</div>}
+                        <p className="mt-1 whitespace-pre-wrap text-foreground/85">{r.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
@@ -775,6 +853,111 @@ function SettingsPanel() {
       </div>
 
       <div className="border-t border-border pt-5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="font-heading text-sm font-bold">Key Metrics &amp; Stats</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Shown in the Trusted By strip on the Homepage and in the About Us hero.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-8 text-xs"
+            onClick={() =>
+              setForm({
+                ...form,
+                stats: [
+                  ...(form.stats ?? []),
+                  { label: "New Metric", value: 100, suffix: "+", decimals: 0, sub: "Description" },
+                ],
+              })
+            }
+          >
+            <Plus className="mr-1 h-3.5 w-3.5" /> Add Stat
+          </Button>
+        </div>
+
+        <div className="mt-4 space-y-3">
+          {(form.stats ?? []).map((st, idx) => (
+            <div
+              key={idx}
+              className="grid items-end gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-12"
+            >
+              <div className="space-y-1 sm:col-span-2">
+                <Label className="text-[11px]">Number</Label>
+                <Input
+                  type="number"
+                  step="any"
+                  value={st.value}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const num = Number(raw);
+                    const decimals = raw.includes(".") ? raw.split(".")[1].length : 0;
+                    const next = [...(form.stats ?? [])];
+                    next[idx] = { ...st, value: Number.isNaN(num) ? 0 : num, decimals };
+                    setForm({ ...form, stats: next });
+                  }}
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-2">
+                <Label className="text-[11px]">Suffix (+ / %)</Label>
+                <Input
+                  placeholder="+"
+                  value={st.suffix ?? ""}
+                  onChange={(e) => {
+                    const next = [...(form.stats ?? [])];
+                    next[idx] = { ...st, suffix: e.target.value };
+                    setForm({ ...form, stats: next });
+                  }}
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-3">
+                <Label className="text-[11px]">Label</Label>
+                <Input
+                  placeholder="Institutions"
+                  value={st.label}
+                  onChange={(e) => {
+                    const next = [...(form.stats ?? [])];
+                    next[idx] = { ...st, label: e.target.value };
+                    setForm({ ...form, stats: next });
+                  }}
+                />
+              </div>
+              <div className="space-y-1 sm:col-span-4">
+                <Label className="text-[11px]">Subtext</Label>
+                <Input
+                  placeholder="Schools across Nepal"
+                  value={st.sub}
+                  onChange={(e) => {
+                    const next = [...(form.stats ?? [])];
+                    next[idx] = { ...st, sub: e.target.value };
+                    setForm({ ...form, stats: next });
+                  }}
+                />
+              </div>
+              <div className="flex justify-end sm:col-span-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-9 px-2 text-destructive hover:text-destructive"
+                  onClick={() => {
+                    const next = (form.stats ?? []).filter((_, i) => i !== idx);
+                    setForm({ ...form, stats: next });
+                  }}
+                  title="Remove stat"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="border-t border-border pt-5">
         <h3 className="font-heading text-sm font-bold">CTA Section</h3>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="CTA Eyebrow" value={form.cta_eyebrow} onChange={(v) => setForm({ ...form, cta_eyebrow: v })} />
@@ -876,6 +1059,38 @@ function ProductsPanel() {
   const [modTitle, setModTitle] = useState("");
   const [modBody, setModBody] = useState("");
   const [modSpec, setModSpec] = useState("");
+  const [modScreenshot, setModScreenshot] = useState("");
+  const [modIcon, setModIcon] = useState("Auto");
+  const [editingModId, setEditingModId] = useState<number | null>(null);
+
+  const MODULE_ICON_OPTIONS = [
+    { value: "Auto", label: "Auto (Smart Icon)" },
+    { value: "Users", label: "Users / Members / Students" },
+    { value: "GraduationCap", label: "Academic / Education" },
+    { value: "Fingerprint", label: "Attendance / Biometric" },
+    { value: "ClipboardList", label: "Exams / Assessments" },
+    { value: "Wallet", label: "Fees / Finance / Billing" },
+    { value: "BarChart3", label: "Reports / Analytics" },
+    { value: "MessageSquare", label: "SMS / Messaging / Alerts" },
+    { value: "CalendarCheck", label: "Scheduling / Timetable" },
+    { value: "BookOpen", label: "Library / Courses" },
+    { value: "Bus", label: "Transport / Fleet" },
+    { value: "QrCode", label: "QR Pass / Access" },
+    { value: "Smartphone", label: "Mobile App / Portal" },
+    { value: "ShieldCheck", label: "Security / Roles" },
+    { value: "Package", label: "Inventory / Assets" },
+    { value: "Briefcase", label: "HR / Payroll / Staff" },
+    { value: "Layers", label: "General Module" },
+  ];
+
+  const resetModuleForm = () => {
+    setEditingModId(null);
+    setModTitle("");
+    setModBody("");
+    setModSpec("");
+    setModScreenshot("");
+    setModIcon("Auto");
+  };
 
   const activeProduct = form?.id ? products.find((p) => p.id === form.id) ?? null : null;
 
@@ -896,9 +1111,7 @@ function ProductsPanel() {
       cover_image_url: p.cover_image_url ?? "",
       is_published: p.is_published,
     });
-    setModTitle("");
-    setModBody("");
-    setModSpec("");
+    resetModuleForm();
   };
 
   const saveProduct = async (e: React.FormEvent) => {
@@ -985,32 +1198,41 @@ function ProductsPanel() {
     }
   };
 
-  const addModule = async () => {
+  const saveModule = async () => {
     if (!activeProduct || !modTitle.trim() || !modBody.trim()) return;
     try {
-      await apiFetch(
-        `/admin/products/${activeProduct.id}/modules`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            code: String(activeProduct.modules.length + 1).padStart(2, "0"),
-            icon_name: "Users",
-            title: modTitle.trim(),
-            body: modBody.trim(),
-            spec: modSpec.trim(),
-            sort_order: activeProduct.modules.length + 1,
-          }),
-        },
-        true,
-      );
-      setModTitle("");
-      setModBody("");
-      setModSpec("");
-      toast.success("Module added");
+      const existing = editingModId
+        ? activeProduct.modules.find((m) => m.id === editingModId)
+        : null;
+      const payload = {
+        code: existing?.code ?? String(activeProduct.modules.length + 1).padStart(2, "0"),
+        icon_name: modIcon || "Auto",
+        title: modTitle.trim(),
+        body: modBody.trim(),
+        spec: modSpec.trim(),
+        screenshot_url: modScreenshot.trim() || null,
+        sort_order: existing?.sort_order ?? activeProduct.modules.length + 1,
+      };
+      if (editingModId) {
+        await apiFetch(
+          `/admin/modules/${editingModId}`,
+          { method: "PUT", body: JSON.stringify(payload) },
+          true,
+        );
+        toast.success("Module updated");
+      } else {
+        await apiFetch(
+          `/admin/products/${activeProduct.id}/modules`,
+          { method: "POST", body: JSON.stringify(payload) },
+          true,
+        );
+        toast.success("Module added");
+      }
+      resetModuleForm();
       qc.invalidateQueries({ queryKey: ["admin", "products"] });
       qc.invalidateQueries({ queryKey: CMS_BOOTSTRAP_KEY });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to add module");
+      toast.error(err instanceof Error ? err.message : "Failed to save module");
     }
   };
 
@@ -1146,43 +1368,110 @@ function ProductsPanel() {
                 {activeProduct.modules.map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-start justify-between gap-2 rounded-lg border border-border bg-background p-3"
+                    className={`flex items-start justify-between gap-2 rounded-lg border bg-background p-3 ${
+                      editingModId === m.id ? "border-brand ring-1 ring-brand/30" : "border-border"
+                    }`}
                   >
-                    <div>
-                      <div className="text-xs font-semibold">{m.title}</div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-xs font-semibold">{m.title}</span>
+                        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground">
+                          {m.icon_name || "Auto"}
+                        </span>
+                      </div>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">{m.body}</p>
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 px-1.5 text-destructive"
-                      onClick={() => deleteModule(m.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-[11px]"
+                        onClick={() => {
+                          setEditingModId(m.id);
+                          setModTitle(m.title);
+                          setModBody(m.body);
+                          setModSpec(m.spec || "");
+                          setModScreenshot(m.screenshot_url || "");
+                          setModIcon(m.icon_name || "Auto");
+                        }}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-1.5 text-destructive"
+                        onClick={() => deleteModule(m.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
-              <div className="grid gap-2 rounded-lg border border-dashed border-border p-3 sm:grid-cols-3">
-                <Input
-                  placeholder="Module title (e.g. QR Check-in)"
-                  value={modTitle}
-                  onChange={(e) => setModTitle(e.target.value)}
-                />
-                <Input
-                  placeholder="Short description"
-                  value={modBody}
-                  onChange={(e) => setModBody(e.target.value)}
-                />
-                <div className="flex gap-2">
+              <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    {editingModId ? "Editing Module" : "Add New Module"}
+                  </span>
+                  {editingModId && (
+                    <button
+                      type="button"
+                      onClick={resetModuleForm}
+                      className="text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      Cancel edit
+                    </button>
+                  )}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <Input
+                    placeholder="Module title (e.g. Finance & Accounting)"
+                    value={modTitle}
+                    onChange={(e) => setModTitle(e.target.value)}
+                  />
+                  <select
+                    value={modIcon}
+                    onChange={(e) => setModIcon(e.target.value)}
+                    className="h-9 rounded-md border border-border bg-background px-2.5 text-xs"
+                  >
+                    {MODULE_ICON_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <Input
+                    placeholder="Short description"
+                    value={modBody}
+                    onChange={(e) => setModBody(e.target.value)}
+                  />
                   <Input
                     placeholder="Spec tag (optional)"
                     value={modSpec}
                     onChange={(e) => setModSpec(e.target.value)}
                   />
-                  <Button type="button" size="sm" variant="outline" onClick={addModule}>
-                    <Plus className="h-3.5 w-3.5" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-[240px] flex-1">
+                    <ImageUploadField
+                      placeholder="Module screenshot URL or upload (optional)"
+                      value={modScreenshot}
+                      onChange={setModScreenshot}
+                    />
+                  </div>
+                  <Button type="button" size="sm" variant="outline" onClick={saveModule}>
+                    {editingModId ? (
+                      <>
+                        <Save className="mr-1 h-3.5 w-3.5" /> Save Module
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="mr-1 h-3.5 w-3.5" /> Add Module
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
@@ -1231,6 +1520,21 @@ function ProductsPanel() {
 }
 
 /* ==================== PRICING ==================== */
+interface PricingFormState {
+  id?: number;
+  product_id: number;
+  name: string;
+  tag: string;
+  capacity_label: string;
+  monthly_price_npr: number;
+  yearly_discount_pct: number;
+  featuresText: string;
+  is_recommended: boolean;
+  is_custom_quote: boolean;
+  is_published: boolean;
+  sort_order: number;
+}
+
 function PricingPanel() {
   const qc = useQueryClient();
   const { data: plans = [] } = useQuery({
@@ -1242,58 +1546,359 @@ function PricingPanel() {
     queryFn: () => apiFetch<ProductDTO[]>("/admin/products", {}, true),
   });
 
+  const [form, setForm] = useState<PricingFormState | null>(null);
+  const [saving, setSaving] = useState(false);
+
   const productName = (id: number) => products.find((p) => p.id === id)?.name ?? `#${id}`;
 
-  const updatePrice = async (plan: PricingPlanDTO, monthly_price_npr: number) => {
-    await apiFetch(
-      `/admin/pricing/${plan.id}`,
-      { method: "PUT", body: JSON.stringify({ monthly_price_npr }) },
-      true,
-    );
-    toast.success(`Updated ${plan.name} to NPR ${monthly_price_npr.toLocaleString()}/mo`);
+  const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["admin", "pricing"] });
     qc.invalidateQueries({ queryKey: CMS_BOOTSTRAP_KEY });
   };
 
-  return (
-    <div className="space-y-3">
-      {plans.map((plan) => (
-        <PricingRow key={plan.id} plan={plan} productLabel={productName(plan.product_id)} onSave={updatePrice} />
-      ))}
-    </div>
-  );
-}
+  const openNew = () => {
+    setForm({
+      product_id: products[0]?.id ?? 1,
+      name: "",
+      tag: "",
+      capacity_label: "",
+      monthly_price_npr: 1999,
+      yearly_discount_pct: 15,
+      featuresText: "",
+      is_recommended: false,
+      is_custom_quote: false,
+      is_published: true,
+      sort_order: plans.length,
+    });
+  };
 
-function PricingRow({
-  plan,
-  productLabel,
-  onSave,
-}: {
-  plan: PricingPlanDTO;
-  productLabel: string;
-  onSave: (p: PricingPlanDTO, price: number) => Promise<void>;
-}) {
-  const [price, setPrice] = useState(String(plan.monthly_price_npr));
+  const openEdit = (plan: PricingPlanDTO) => {
+    setForm({
+      id: plan.id,
+      product_id: plan.product_id,
+      name: plan.name,
+      tag: plan.tag,
+      capacity_label: plan.capacity_label,
+      monthly_price_npr: plan.monthly_price_npr,
+      yearly_discount_pct: plan.yearly_discount_pct,
+      featuresText: (plan.features ?? []).join("\n"),
+      is_recommended: plan.is_recommended,
+      is_custom_quote: plan.is_custom_quote,
+      is_published: plan.is_published,
+      sort_order: plan.sort_order,
+    });
+  };
+
+  const savePlan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form) return;
+    setSaving(true);
+    try {
+      const payload = {
+        product_id: Number(form.product_id),
+        name: form.name.trim(),
+        tag: form.tag.trim(),
+        capacity_label: form.capacity_label.trim(),
+        monthly_price_npr: form.is_custom_quote ? 0 : Math.max(0, Number(form.monthly_price_npr) || 0),
+        yearly_discount_pct: Math.min(90, Math.max(0, Number(form.yearly_discount_pct) || 0)),
+        features: form.featuresText
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        is_recommended: form.is_recommended,
+        is_custom_quote: form.is_custom_quote,
+        is_published: form.is_published,
+        sort_order: Number(form.sort_order) || 0,
+      };
+      if (form.id) {
+        await apiFetch(`/admin/pricing/${form.id}`, { method: "PUT", body: JSON.stringify(payload) }, true);
+        toast.success(`Updated "${payload.name}"`);
+      } else {
+        await apiFetch("/admin/pricing", { method: "POST", body: JSON.stringify(payload) }, true);
+        toast.success(`Created "${payload.name}"`);
+      }
+      setForm(null);
+      invalidate();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save pricing plan");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const togglePublish = async (plan: PricingPlanDTO) => {
+    try {
+      await apiFetch(
+        `/admin/pricing/${plan.id}`,
+        { method: "PUT", body: JSON.stringify({ is_published: !plan.is_published }) },
+        true,
+      );
+      toast.success(plan.is_published ? `Hidden "${plan.name}" from website` : `Published "${plan.name}"`);
+      invalidate();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Update failed");
+    }
+  };
+
+  const deletePlan = async (plan: PricingPlanDTO) => {
+    if (!window.confirm(`Delete pricing plan "${plan.name}"?`)) return;
+    try {
+      await apiFetch(`/admin/pricing/${plan.id}`, { method: "DELETE" }, true);
+      toast.success(`Deleted "${plan.name}"`);
+      if (form?.id === plan.id) setForm(null);
+      invalidate();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Delete failed");
+    }
+  };
+
+  const discountedPreview =
+    form && !form.is_custom_quote && form.monthly_price_npr > 0
+      ? Math.round(form.monthly_price_npr * (1 - (form.yearly_discount_pct || 0) / 100))
+      : 0;
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-      <div>
-        <div className="font-mono text-[10px] uppercase text-brand">{productLabel}</div>
-        <div className="font-heading text-sm font-bold text-foreground">
-          {plan.name} <span className="font-normal text-muted-foreground">· {plan.capacity_label}</span>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-heading text-base font-bold">NPR Pricing Plans ({plans.length})</h3>
+          <p className="text-xs text-muted-foreground">
+            Edit plan names, offers/discounts, features, or toggle which plans appear on the website.
+          </p>
         </div>
-        <div className="text-xs text-muted-foreground">{plan.tag}</div>
+        {!form && (
+          <Button size="sm" className="bg-foreground text-background" onClick={openNew}>
+            <Plus className="mr-1.5 h-3.5 w-3.5" /> Add Pricing Plan
+          </Button>
+        )}
       </div>
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-xs text-muted-foreground">NPR</span>
-        <Input
-          type="number"
-          className="h-8 w-28 font-mono text-xs"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-        />
-        <Button size="sm" className="h-8 bg-ink text-xs text-ink-foreground" onClick={() => onSave(plan, Number(price) || 0)}>
-          Update
-        </Button>
+
+      {form && (
+        <form onSubmit={savePlan} className="space-y-4 rounded-xl border border-brand bg-card p-6">
+          <div className="flex items-center justify-between">
+            <h4 className="font-heading text-sm font-bold">
+              {form.id ? `Editing "${form.name}"` : "New Pricing Plan"}
+            </h4>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setForm(null)}>
+              Cancel
+            </Button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Product</Label>
+              <select
+                value={form.product_id}
+                onChange={(e) => setForm({ ...form, product_id: Number(e.target.value) })}
+                className="h-9 w-full rounded-md border border-border bg-background px-3 text-xs"
+              >
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Field
+              label="Plan Name (e.g. Basic, Festive Offer)"
+              value={form.name}
+              onChange={(v) => setForm({ ...form, name: v })}
+            />
+
+            <Field
+              label="Capacity / Limit (e.g. Up to 500 members)"
+              value={form.capacity_label}
+              onChange={(v) => setForm({ ...form, capacity_label: v })}
+            />
+
+            <div className="sm:col-span-2 lg:col-span-3">
+              <Field
+                label="Tagline / Offer Note (e.g. Best for growing clubs · Dashain 20% Off)"
+                value={form.tag}
+                onChange={(v) => setForm({ ...form, tag: v })}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Monthly Price (NPR)</Label>
+              <Input
+                type="number"
+                min={0}
+                disabled={form.is_custom_quote}
+                value={form.monthly_price_npr}
+                onChange={(e) => setForm({ ...form, monthly_price_npr: Number(e.target.value) || 0 })}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Offer / Yearly Discount (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={90}
+                disabled={form.is_custom_quote}
+                value={form.yearly_discount_pct}
+                onChange={(e) => setForm({ ...form, yearly_discount_pct: Number(e.target.value) || 0 })}
+              />
+              {!form.is_custom_quote && form.monthly_price_npr > 0 && (
+                <div className="font-mono text-[11px] text-muted-foreground">
+                  Offer price: NPR {discountedPreview.toLocaleString()}/mo
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">Display Order</Label>
+              <Input
+                type="number"
+                value={form.sort_order}
+                onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) || 0 })}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs">Included Features (one per line)</Label>
+            <Textarea
+              rows={4}
+              placeholder={"Up to 500 students\nAttendance & parent SMS\nFees & accounting ledgers"}
+              value={form.featuresText}
+              onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 pt-1 text-xs">
+            <label className="flex cursor-pointer items-center gap-2 font-medium">
+              <input
+                type="checkbox"
+                checked={form.is_published}
+                onChange={(e) => setForm({ ...form, is_published: e.target.checked })}
+                className="h-4 w-4 accent-[#0D9488]"
+              />
+              Show on website
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 font-medium">
+              <input
+                type="checkbox"
+                checked={form.is_recommended}
+                onChange={(e) => setForm({ ...form, is_recommended: e.target.checked })}
+                className="h-4 w-4 accent-[#0D9488]"
+              />
+              Highlight as Most Popular / Offer
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 font-medium">
+              <input
+                type="checkbox"
+                checked={form.is_custom_quote}
+                onChange={(e) => setForm({ ...form, is_custom_quote: e.target.checked })}
+                className="h-4 w-4 accent-[#0D9488]"
+              />
+              Custom Quote (hide NPR price)
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setForm(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={saving} className="bg-ink text-ink-foreground">
+              {saving ? "Saving…" : form.id ? "Save Changes" : "Create Plan"}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      <div className="space-y-3">
+        {plans.map((plan) => (
+          <div
+            key={plan.id}
+            className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-4 transition-opacity ${
+              plan.is_published ? "border-border" : "border-dashed border-border opacity-60"
+            }`}
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase text-brand">
+                  {productName(plan.product_id)}
+                </span>
+                {plan.is_recommended && (
+                  <span className="rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-[10px] font-semibold text-[#0D9488]">
+                    Most Popular
+                  </span>
+                )}
+                {plan.yearly_discount_pct > 0 && !plan.is_custom_quote && (
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                    {plan.yearly_discount_pct}% Offer
+                  </span>
+                )}
+                {!plan.is_published && (
+                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                    Hidden
+                  </span>
+                )}
+              </div>
+              <div className="mt-0.5 font-heading text-sm font-bold text-foreground">
+                {plan.name}{" "}
+                {plan.capacity_label && (
+                  <span className="font-normal text-muted-foreground">· {plan.capacity_label}</span>
+                )}
+              </div>
+              <div className="text-xs text-muted-foreground">{plan.tag}</div>
+              {plan.features?.length > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {plan.features.slice(0, 4).map((f) => (
+                    <span key={f} className="rounded bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+                      {f}
+                    </span>
+                  ))}
+                  {plan.features.length > 4 && (
+                    <span className="text-[10px] text-muted-foreground">
+                      +{plan.features.length - 4} more
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="mr-2 text-right font-mono text-xs font-bold text-foreground">
+                {plan.is_custom_quote || plan.monthly_price_npr === 0
+                  ? "Custom"
+                  : `NPR ${plan.monthly_price_npr.toLocaleString()}/mo`}
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 text-xs"
+                onClick={() => togglePublish(plan)}
+                title={plan.is_published ? "Hide from website" : "Show on website"}
+              >
+                {plan.is_published ? (
+                  <>
+                    <Eye className="mr-1 h-3.5 w-3.5" /> Shown
+                  </>
+                ) : (
+                  <>
+                    <EyeOff className="mr-1 h-3.5 w-3.5" /> Hidden
+                  </>
+                )}
+              </Button>
+              <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => openEdit(plan)}>
+                Edit
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 text-destructive hover:text-destructive"
+                onClick={() => deletePlan(plan)}
+                title="Delete plan"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1814,7 +2419,7 @@ function FaqsPanel() {
         </div>
         <Input
           required
-          placeholder="Question (e.g. Do you support eSewa and Khalti?)"
+          placeholder="Question (e.g. Can you migrate our existing Excel records?)"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
