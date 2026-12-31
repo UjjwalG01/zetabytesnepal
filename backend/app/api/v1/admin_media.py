@@ -16,11 +16,25 @@ ALLOWED_MIME_TYPES = {
     "image/png": ".png",
     "image/jpeg": ".jpg",
     "image/webp": ".webp",
-    "image/svg+xml": ".svg",
     "video/mp4": ".mp4",
     "video/webm": ".webm",
 }
 MAX_VIDEO_UPLOAD_MB = 25
+CHUNK_SIZE = 1024 * 1024
+
+
+def _matches_magic_bytes(content_type: str, header: bytes) -> bool:
+    if content_type == "image/png":
+        return header.startswith(b"\x89PNG\r\n\x1a\n")
+    if content_type == "image/jpeg":
+        return header.startswith(b"\xff\xd8\xff")
+    if content_type == "image/webp":
+        return len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+    if content_type == "video/mp4":
+        return len(header) >= 12 and header[4:8] == b"ftyp"
+    if content_type == "video/webm":
+        return header.startswith(b"\x1a\x45\xdf\xa3")
+    return False
 
 
 @router.get("", response_model=list[MediaAssetOut])
@@ -43,17 +57,32 @@ async def upload_media(
     if content_type not in ALLOWED_MIME_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unsupported file type. Allowed: PNG, JPEG, WebP, SVG, MP4, WebM.",
+            detail="Unsupported file type. Allowed: PNG, JPEG, WebP, MP4, WebM.",
         )
 
-    data = await file.read()
     is_video = content_type.startswith("video/")
     limit_mb = MAX_VIDEO_UPLOAD_MB if is_video else settings.MAX_UPLOAD_MB
     max_bytes = limit_mb * 1024 * 1024
-    if len(data) > max_bytes:
+
+    chunks: list[bytes] = []
+    total_bytes = 0
+    while True:
+        chunk = await file.read(CHUNK_SIZE)
+        if not chunk:
+            break
+        total_bytes += len(chunk)
+        if total_bytes > max_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File exceeds {limit_mb} MB limit.",
+            )
+        chunks.append(chunk)
+
+    data = b"".join(chunks)
+    if not data or not _matches_magic_bytes(content_type, data[:16]):
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File exceeds {limit_mb} MB limit.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File contents do not match the declared media type.",
         )
 
     ext = ALLOWED_MIME_TYPES[content_type]
@@ -66,7 +95,7 @@ async def upload_media(
         stored_name=stored_name,
         url=f"/uploads/{stored_name}",
         mime_type=content_type,
-        size_bytes=len(data),
+        size_bytes=total_bytes,
         alt_text=alt_text.strip(),
         uploaded_by_id=user.id,
     )

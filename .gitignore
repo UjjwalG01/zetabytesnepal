@@ -31,6 +31,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# Internal security audit docs
+docs/security/
+
 # Python / Backend
 backend/.venv/
 backend/.env

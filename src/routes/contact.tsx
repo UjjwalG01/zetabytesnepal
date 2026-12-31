@@ -58,6 +58,7 @@ function ContactPage() {
   const [selectedTopic, setSelectedTopic] = useState<string>("General Inquiry");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [sending, setSending] = useState(false);
   const [submittedWhatsapp, setSubmittedWhatsapp] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
@@ -123,6 +124,7 @@ function ContactPage() {
           phone: "",
           email: emailInput.trim(),
           message: message.trim(),
+          website,
         }),
       });
       setSubmittedWhatsapp(saved.whatsapp_url);
@@ -266,6 +268,19 @@ function ContactPage() {
               )}
 
               <form onSubmit={onSubmit} noValidate className="space-y-6">
+                {/* Invisible anti-spam honeypot field */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 {fieldErrors.general && (
                   <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
                     {fieldErrors.general}

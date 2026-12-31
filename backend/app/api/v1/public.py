@@ -28,6 +28,10 @@ router = APIRouter(prefix="/public", tags=["public"])
 logger = logging.getLogger(__name__)
 
 
+def _sanitize_header(value: str) -> str:
+    return value.replace("\r", " ").replace("\n", " ").strip()
+
+
 def _notify_admin_lead_email(
     to_email: str,
     reply_to: str | None,
@@ -38,12 +42,12 @@ def _notify_admin_lead_email(
         return
     try:
         msg = EmailMessage()
-        sender = settings.SMTP_FROM_EMAIL or settings.SMTP_USER or settings.SEED_ADMIN_EMAIL
+        sender = _sanitize_header(settings.SMTP_FROM_EMAIL or settings.SMTP_USER or settings.SEED_ADMIN_EMAIL)
         msg["From"] = sender
-        msg["To"] = to_email
+        msg["To"] = _sanitize_header(to_email)
         if reply_to:
-            msg["Reply-To"] = reply_to
-        msg["Subject"] = subject
+            msg["Reply-To"] = _sanitize_header(reply_to)
+        msg["Subject"] = _sanitize_header(subject)
         msg.set_content(body)
 
         with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
@@ -204,7 +208,9 @@ async def submit_lead(
 
     notify_to = site_settings.email if site_settings and site_settings.email else settings.SEED_ADMIN_EMAIL
     if settings.SMTP_HOST and notify_to:
-        email_subject = f"New Website Inquiry #ZB-{lead.id} — {lead.organization} ({lead.contact_name})"
+        email_subject = _sanitize_header(
+            f"New Website Inquiry #ZB-{lead.id} — {lead.organization} ({lead.contact_name})"
+        )
         email_lines = [
             f"New {lead.source} submission received on Zetabytes Nepal:",
             "",

@@ -1,8 +1,10 @@
 from pathlib import Path
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+INSECURE_DEFAULTS = {"change-me-in-production", "ChangeMe@Zeta2026", "zetabytes_dev_pass", ""}
 
 
 class Settings(BaseSettings):
@@ -39,6 +41,19 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM_EMAIL: str = ""
     SMTP_USE_TLS: bool = True
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        if self.ENVIRONMENT.strip().lower() == "production":
+            if self.SECRET_KEY.strip() in INSECURE_DEFAULTS or len(self.SECRET_KEY.strip()) < 32:
+                raise ValueError(
+                    "Production SECRET_KEY must be set to a random value of at least 32 characters."
+                )
+            if self.SEED_ADMIN_PASSWORD.strip() in INSECURE_DEFAULTS or len(self.SEED_ADMIN_PASSWORD.strip()) < 12:
+                raise ValueError(
+                    "Production SEED_ADMIN_PASSWORD must be changed from default and be at least 12 characters."
+                )
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

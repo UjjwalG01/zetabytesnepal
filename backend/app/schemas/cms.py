@@ -5,6 +5,18 @@ import re
 
 
 NEPALI_PHONE_RE = re.compile(r"^(?:\+?977[- ]?)?9[678]\d{8}$")
+SAFE_URL_RE = re.compile(r"^(?:https?://|/(?!/))", re.IGNORECASE)
+
+
+def _validate_safe_url(value: str | None, field_label: str = "URL") -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if not SAFE_URL_RE.match(cleaned):
+        raise ValueError(f"{field_label} must start with http://, https://, or /")
+    return cleaned
 
 
 class ORMModel(BaseModel):
@@ -66,6 +78,28 @@ class SiteSettingBase(BaseModel):
     about_story: list[str] = Field(default_factory=list)
     about_cities: list[str] = Field(default_factory=list)
 
+    @field_validator("hero_video_url")
+    @classmethod
+    def check_hero_video_url(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Hero video URL")
+
+    @field_validator("social_links")
+    @classmethod
+    def check_social_links(cls, v: dict[str, Any]) -> dict[str, Any]:
+        cleaned: dict[str, Any] = {}
+        for key, raw in v.items():
+            if raw is None or str(raw).strip() == "":
+                cleaned[key] = ""
+                continue
+            url = str(raw).strip()
+            if url == "#":
+                cleaned[key] = ""
+                continue
+            if not re.match(r"^https?://", url, re.IGNORECASE):
+                raise ValueError(f"Social link '{key}' must start with http:// or https://")
+            cleaned[key] = url
+        return cleaned
+
 
 class SiteSettingOut(SiteSettingBase, ORMModel):
     id: int
@@ -81,6 +115,11 @@ class ProductModuleBase(BaseModel):
     spec: str = Field(default="", max_length=160)
     screenshot_url: str | None = Field(default=None, max_length=500)
     sort_order: int = 0
+
+    @field_validator("screenshot_url")
+    @classmethod
+    def check_screenshot_url(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Screenshot URL")
 
 
 class ProductModuleOut(ProductModuleBase, ORMModel):
@@ -143,6 +182,11 @@ class ProductBase(BaseModel):
     sort_order: int = 0
     is_published: bool = True
 
+    @field_validator("cover_image_url")
+    @classmethod
+    def check_product_cover_url(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Cover image URL")
+
 
 class ProductUpdate(BaseModel):
     slug: str | None = Field(default=None, min_length=2, max_length=80, pattern=r"^[a-z0-9-]+$")
@@ -163,6 +207,11 @@ class ProductUpdate(BaseModel):
     sort_order: int | None = None
     is_published: bool | None = None
 
+    @field_validator("cover_image_url")
+    @classmethod
+    def check_product_update_cover_url(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Cover image URL")
+
 
 class ProductOut(ProductBase, ORMModel):
     id: int
@@ -181,6 +230,11 @@ class TestimonialBase(BaseModel):
     sort_order: int = 0
     is_published: bool = True
 
+    @field_validator("avatar_url")
+    @classmethod
+    def check_avatar_url(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Avatar URL")
+
 
 class TestimonialOut(TestimonialBase, ORMModel):
     id: int
@@ -195,6 +249,11 @@ class ClientLogoBase(BaseModel):
     website_url: str | None = Field(default=None, max_length=500)
     sort_order: int = 0
     is_published: bool = True
+
+    @field_validator("logo_url", "website_url")
+    @classmethod
+    def check_client_urls(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Client URL")
 
 
 class ClientLogoOut(ClientLogoBase, ORMModel):
@@ -211,6 +270,11 @@ class PostBase(BaseModel):
     cover_image_url: str | None = Field(default=None, max_length=500)
     author_name: str = Field(default="Zetabytes Team", max_length=120)
     is_published: bool = False
+
+    @field_validator("cover_image_url")
+    @classmethod
+    def check_post_cover_url(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Cover image URL")
 
 
 class PostOut(PostBase, ORMModel):
@@ -333,6 +397,11 @@ class TeamMemberBase(BaseModel):
     email: str | None = Field(default=None, max_length=255)
     sort_order: int = 0
     is_published: bool = True
+
+    @field_validator("photo_url", "linkedin_url")
+    @classmethod
+    def check_team_urls(cls, v: str | None) -> str | None:
+        return _validate_safe_url(v, "Team URL")
 
 
 class TeamMemberOut(TeamMemberBase, ORMModel):

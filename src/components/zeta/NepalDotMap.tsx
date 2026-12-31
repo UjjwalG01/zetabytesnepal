@@ -8,9 +8,6 @@ interface NepalDotMapProps {
 
 export function NepalDotMap({ address = "Chabahil-07, Kathmandu, Nepal" }: NepalDotMapProps) {
   const { x: kx, y: ky } = KATHMANDU_POINT;
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `Zetabytes Nepal, ${address}`,
-  )}`;
 
   // Leader line endpoint neatly above-right of Kathmandu inside the open eastern space
   const labelX = kx + 86;
@@ -125,50 +122,29 @@ export function NepalDotMap({ address = "Chabahil-07, Kathmandu, Nepal" }: Nepal
             />
             <circle cx={labelX} cy={labelY} r={2.5} fill="#38BDF8" />
 
-            {/* Clickable Kathmandu Office Callout Card Inside SVG */}
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="group cursor-pointer"
-              aria-label={`Open ${address} in Google Maps`}
-            >
-              <g transform={`translate(${labelX + 8}, ${labelY - 26})`}>
-                <rect
-                  x={0}
-                  y={0}
-                  width={214}
-                  height={52}
-                  rx={12}
-                  fill="#0F172A"
-                  fillOpacity={0.92}
-                  stroke="#3B82F6"
-                  strokeOpacity={0.45}
-                  strokeWidth={1.2}
-                />
-                <circle cx={20} cy={26} r={5} fill="#38BDF8" />
-                <text
-                  x={34}
-                  y={22}
-                  fill="#FFFFFF"
-                  fontSize="13.5"
-                  fontWeight="700"
-                  fontFamily="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
-                >
-                  Kathmandu Office
-                </text>
-                <text
-                  x={34}
-                  y={39}
-                  fill="#94A3B8"
-                  fontSize="11.2"
-                  fontWeight="500"
-                  fontFamily="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
-                >
-                  {address.replace(/,\s*Nepal$/i, "")}
-                </text>
-              </g>
-            </a>
+            {/* Minimal Floating Office Label (No Box Border, Non-Clickable) */}
+            <g transform={`translate(${labelX + 10}, ${labelY - 12})`}>
+              <text
+                x={0}
+                y={8}
+                fill="#FFFFFF"
+                fontSize="14.5"
+                fontWeight="700"
+                fontFamily="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
+              >
+                Kathmandu Office
+              </text>
+              <text
+                x={0}
+                y={26}
+                fill="#94A3B8"
+                fontSize="12"
+                fontWeight="500"
+                fontFamily="Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
+              >
+                {address.replace(/,\s*Nepal$/i, "")}
+              </text>
+            </g>
 
             {/* Luminous Core Office Marker Dot */}
             <circle cx={kx} cy={ky} r={7.2} fill="#3B82F6" filter="url(#ktmGlow)" />
@@ -184,15 +160,10 @@ export function NepalDotMap({ address = "Chabahil-07, Kathmandu, Nepal" }: Nepal
           />
           <span className="font-semibold text-white">Kathmandu, Nepal</span>
           <span className="text-slate-500">·</span>
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-slate-400 transition hover:text-[#38BDF8]"
-          >
+          <span className="inline-flex items-center gap-1.5 text-slate-400">
             <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span>Head Office ({address})</span>
-          </a>
+          </span>
         </div>
       </div>
     </section>

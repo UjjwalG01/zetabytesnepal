@@ -2,6 +2,7 @@ import asyncio
 import csv
 from email.message import EmailMessage
 import io
+import logging
 import smtplib
 from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException
@@ -23,6 +24,18 @@ from app.schemas.cms import (
 )
 
 router = APIRouter(prefix="/admin/leads", tags=["admin-leads"])
+logger = logging.getLogger(__name__)
+
+
+def _sanitize_header(value: str) -> str:
+    return value.replace("\r", " ").replace("\n", " ").strip()
+
+
+def _safe_csv_cell(value: object) -> str:
+    text = str(value) if value is not None else ""
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{text}"
+    return text
 
 
 @router.get("", response_model=list[LeadOut])
@@ -62,10 +75,10 @@ async def update_lead(
 
 def _send_smtp_email(to_email: str, subject: str, body: str) -> None:
     msg = EmailMessage()
-    sender = settings.SMTP_FROM_EMAIL or settings.SMTP_USER or settings.SEED_ADMIN_EMAIL
+    sender = _sanitize_header(settings.SMTP_FROM_EMAIL or settings.SMTP_USER or settings.SEED_ADMIN_EMAIL)
     msg["From"] = sender
-    msg["To"] = to_email
-    msg["Subject"] = subject
+    msg["To"] = _sanitize_header(to_email)
+    msg["Subject"] = _sanitize_header(subject)
     msg.set_content(body)
 
     with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
@@ -92,7 +105,7 @@ async def reply_to_lead(
     error_detail: str | None = None
     whatsapp_url: str | None = None
     mailto_url: str | None = None
-    subject = payload.subject or f"Re: Your inquiry with Zetabytes Nepal (#ZB-{lead.id})"
+    subject = _sanitize_header(payload.subject or f"Re: Your inquiry with Zetabytes Nepal (#ZB-{lead.id})")
 
     if payload.channel == "email":
         if not lead.email:
@@ -102,9 +115,10 @@ async def reply_to_lead(
             try:
                 await asyncio.to_thread(_send_smtp_email, lead.email, subject, payload.body)
                 delivery_status = "sent"
-            except Exception as exc:
+            except Exception:
+                logger.exception("SMTP reply delivery failed for lead_id=%s", lead.id)
                 delivery_status = "failed"
-                error_detail = str(exc)[:450]
+                error_detail = "Email delivery failed. Please check SMTP configuration and server logs."
     elif payload.channel == "whatsapp":
         digits = "".join(ch for ch in lead.phone if ch.isdigit())
         if len(digits) == 10 and digits.startswith("9"):
@@ -163,17 +177,17 @@ async def export_leads_csv(
     for l in leads:
         writer.writerow(
             [
-                l.id,
-                l.source,
-                l.status,
-                l.organization,
-                l.contact_name,
-                l.phone,
-                l.email or "",
-                l.product_slug or "",
-                l.plan_label or "",
-                l.message or "",
-                l.created_at.isoformat(),
+                _safe_csv_cell(l.id),
+                _safe_csv_cell(l.source),
+                _safe_csv_cell(l.status),
+                _safe_csv_cell(l.organization),
+                _safe_csv_cell(l.contact_name),
+                _safe_csv_cell(l.phone),
+                _safe_csv_cell(l.email or ""),
+                _safe_csv_cell(l.product_slug or ""),
+                _safe_csv_cell(l.plan_label or ""),
+                _safe_csv_cell(l.message or ""),
+                _safe_csv_cell(l.created_at.isoformat()),
             ]
         )
     buf.seek(0)

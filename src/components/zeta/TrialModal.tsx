@@ -74,6 +74,7 @@ export function TrialModal() {
   const [contactName, setContactName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<null | { url: string; summary: string }>(null);
@@ -191,6 +192,7 @@ export function TrialModal() {
           product_slug: product,
           plan_label: planOrDetails || null,
           message: needsFreeText ? details : null,
+          website,
         }),
       });
       whatsappUrl = saved.whatsapp_url;
@@ -236,6 +238,19 @@ export function TrialModal() {
             </div>
 
             <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+              {/* Invisible anti-spam honeypot field */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="trial-website">Website</label>
+                <input
+                  id="trial-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               {step === 1 && (
                 <>
                   <div className="space-y-2">

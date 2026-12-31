@@ -40,7 +40,7 @@ export function SocialIcons({
   const visibleItems = SOCIAL_KEYS.map((item) => ({
     ...item,
     href: (links[item.key] ?? "").trim(),
-  })).filter((item) => item.href.length > 0 && item.href !== "#");
+  })).filter((item) => /^https?:\/\//i.test(item.href));
 
   const box = size === "sm" ? "h-7 w-7" : "h-9 w-9";
   const icon = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
