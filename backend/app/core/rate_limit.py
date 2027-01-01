@@ -45,3 +45,4 @@ class SlidingWindowRateLimiter:
 
 lead_rate_limiter = SlidingWindowRateLimiter(max_requests=8, window_seconds=300)
 login_rate_limiter = SlidingWindowRateLimiter(max_requests=12, window_seconds=300)
+password_change_rate_limiter = SlidingWindowRateLimiter(max_requests=8, window_seconds=300)

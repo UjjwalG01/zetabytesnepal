@@ -48,6 +48,15 @@ class UserOut(ORMModel):
     created_at: datetime
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class MessageResponse(BaseModel):
+    message: str
+
+
 # ---------- Site Settings ----------
 class SiteSettingBase(BaseModel):
     company_name: str = Field(min_length=2, max_length=160)

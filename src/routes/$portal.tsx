@@ -51,6 +51,7 @@ import {
   MessageCircle,
   StickyNote,
   HelpCircle,
+  KeyRound,
   ChevronDown,
   ChevronUp,
   X,
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/$portal")({
   }),
 });
 
-type TabKey = "leads" | "settings" | "products" | "pricing" | "team" | "faqs" | "testimonials" | "posts" | "media";
+type TabKey = "leads" | "settings" | "products" | "pricing" | "team" | "faqs" | "testimonials" | "posts" | "media" | "account";
 
 const TABS: {
   id: TabKey;
@@ -85,6 +86,7 @@ const TABS: {
   { id: "testimonials", label: "Testimonials & Clients", icon: MessageSquareQuote },
   { id: "posts", label: "Blog & Case Studies", icon: FileText, hidden: true },
   { id: "media", label: "Media Library", icon: ImageIcon, hidden: true },
+  { id: "account", label: "Account", icon: KeyRound },
 ];
 
 const VISIBLE_TABS = TABS.filter((t) => !t.hidden);
@@ -223,6 +225,7 @@ function AdminPage() {
           {tab === "testimonials" && <TestimonialsClientsPanel />}
           {tab === "posts" && <PostsPanel />}
           {tab === "media" && <MediaPanel />}
+          {tab === "account" && <AccountPanel user={meQuery.data} />}
         </main>
       </div>
     </div>
@@ -2642,6 +2645,153 @@ function ImageUploadField({
           />
         </label>
       </div>
+    </div>
+  );
+}
+
+function AccountPanel({
+  user,
+}: {
+  user: { id: number; email: string; full_name: string; role: string };
+}) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 12) {
+      toast.error("New password must be at least 12 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("New password and confirmation do not match.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await apiFetch<{ message: string }>(
+        "/auth/change-password",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword,
+          }),
+        },
+        true,
+      );
+      toast.success(res.message || "Password updated successfully.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update password");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-xl space-y-6">
+      <div className="rounded-xl border border-border bg-card p-6">
+        <h2 className="font-heading text-base font-bold text-foreground">Signed-in Account</h2>
+        <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <div className="text-xs text-muted-foreground">Name</div>
+            <div className="font-medium text-foreground">{user.full_name}</div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground">Role</div>
+            <div className="font-mono text-xs uppercase text-brand">{user.role}</div>
+          </div>
+          <div className="sm:col-span-2">
+            <div className="text-xs text-muted-foreground">Email</div>
+            <div className="font-mono text-xs text-foreground">{user.email}</div>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border bg-card p-6">
+        <div>
+          <h2 className="font-heading text-base font-bold text-foreground">Change Password</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Choose a strong password with at least 12 characters.
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="current-password">Current password</Label>
+          <div className="relative">
+            <Input
+              id="current-password"
+              type={showCurrent ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowCurrent((prev) => !prev)}
+              aria-label={showCurrent ? "Hide current password" : "Show current password"}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="new-password">New password</Label>
+          <div className="relative">
+            <Input
+              id="new-password"
+              type={showNew ? "text" : "password"}
+              required
+              minLength={12}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowNew((prev) => !prev)}
+              aria-label={showNew ? "Hide new password" : "Show new password"}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="confirm-password">Confirm new password</Label>
+          <Input
+            id="confirm-password"
+            type={showNew ? "text" : "password"}
+            required
+            minLength={12}
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+        </div>
+
+        <Button
+          type="submit"
+          disabled={saving}
+          className="bg-foreground text-background hover:bg-foreground/90"
+        >
+          <Save className="mr-1.5 h-3.5 w-3.5" />
+          {saving ? "Updating…" : "Update Password"}
+        </Button>
+      </form>
     </div>
   );
 }

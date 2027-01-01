@@ -3,7 +3,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
-from app.core.rate_limit import lead_rate_limiter, login_rate_limiter
+from app.core.rate_limit import lead_rate_limiter, login_rate_limiter, password_change_rate_limiter
 from app.db.base import Base
 from app.db.seed import seed_database
 from app.db.session import get_db
@@ -14,6 +14,7 @@ from app.main import create_app
 async def client(tmp_path):
     lead_rate_limiter.reset()
     login_rate_limiter.reset()
+    password_change_rate_limiter.reset()
     settings.UPLOAD_DIR = str(tmp_path / "uploads")
 
     test_engine = create_async_engine("sqlite+aiosqlite:///:memory:")
@@ -118,6 +119,54 @@ async def test_admin_cms_edit_reflects_in_public_bootstrap(client: AsyncClient):
 
     boot = (await client.get("/api/v1/public/bootstrap")).json()
     assert boot["settings"]["hero_eyebrow"] == "Updated Live From CMS"
+
+
+async def test_change_password_flow(client: AsyncClient):
+    headers = await get_admin_headers(client)
+
+    wrong = await client.post(
+        "/api/v1/auth/change-password",
+        headers=headers,
+        json={"current_password": "WrongPassword123", "new_password": "NewStrongPassword!2027"},
+    )
+    assert wrong.status_code == 400
+
+    short = await client.post(
+        "/api/v1/auth/change-password",
+        headers=headers,
+        json={"current_password": settings.SEED_ADMIN_PASSWORD, "new_password": "short"},
+    )
+    assert short.status_code == 422
+
+    same = await client.post(
+        "/api/v1/auth/change-password",
+        headers=headers,
+        json={
+            "current_password": settings.SEED_ADMIN_PASSWORD,
+            "new_password": settings.SEED_ADMIN_PASSWORD,
+        },
+    )
+    assert same.status_code == 400
+
+    new_pw = "NewStrongPassword!2027"
+    ok = await client.post(
+        "/api/v1/auth/change-password",
+        headers=headers,
+        json={"current_password": settings.SEED_ADMIN_PASSWORD, "new_password": new_pw},
+    )
+    assert ok.status_code == 200
+
+    old_login = await client.post(
+        "/api/v1/auth/login",
+        json={"email": settings.SEED_ADMIN_EMAIL, "password": settings.SEED_ADMIN_PASSWORD},
+    )
+    assert old_login.status_code == 401
+
+    new_login = await client.post(
+        "/api/v1/auth/login",
+        json={"email": settings.SEED_ADMIN_EMAIL, "password": new_pw},
+    )
+    assert new_login.status_code == 200
 
     # Create a published blog post
     post = await client.post(

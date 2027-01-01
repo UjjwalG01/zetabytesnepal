@@ -4,16 +4,24 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
-from app.core.rate_limit import login_rate_limiter
+from app.core.rate_limit import login_rate_limiter, password_change_rate_limiter
 from app.core.security import (
     create_access_token,
     create_refresh_token,
     decode_token,
+    hash_password,
     verify_password,
 )
 from app.db.session import get_db
 from app.models.cms import User
-from app.schemas.cms import LoginRequest, RefreshRequest, TokenResponse, UserOut
+from app.schemas.cms import (
+    ChangePasswordRequest,
+    LoginRequest,
+    MessageResponse,
+    RefreshRequest,
+    TokenResponse,
+    UserOut,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -66,3 +74,26 @@ async def refresh_token(
 @router.get("/me", response_model=UserOut)
 async def me(user: User = Depends(get_current_user)) -> UserOut:
     return UserOut.model_validate(user)
+
+
+@router.post("/change-password", response_model=MessageResponse)
+async def change_password(
+    payload: ChangePasswordRequest,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> MessageResponse:
+    password_change_rate_limiter.check(request)
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+    if payload.new_password == payload.current_password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from your current password.",
+        )
+    user.password_hash = hash_password(payload.new_password)
+    await db.commit()
+    return MessageResponse(message="Password updated successfully.")
