@@ -132,16 +132,16 @@ const FALLBACK_TESTIMONIALS = [
 ];
 
 const FALLBACK_STATS = [
-  { label: "Active Schools", value: 45, suffix: "+", sub: "Schools & colleges across Nepal" },
+  { label: "Active Schools", value: 11, suffix: "+", sub: "Schools & colleges across Nepal" },
   { label: "Daily Active Users", value: 1200, suffix: "+", sub: "Admins, teachers & parents" },
   {
     label: "Platform Uptime",
-    value: 99.9,
+    value: 99.8,
     suffix: "%",
     decimals: 1,
     sub: "Cloud infrastructure SLA",
   },
-  { label: "Cities Reached", value: 18, suffix: "", sub: "Deployed across Nepal" },
+  { label: "Cities Reached", value: 3, suffix: "", sub: "Deployed across Nepal" },
 ];
 
 const FALLBACK_CLIENTS = [

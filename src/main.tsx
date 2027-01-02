@@ -41,8 +41,8 @@ if (!rootEl) throw new Error("Root element #root not found");
 
 createRoot(rootEl).render(
   <StrictMode>
-    {/* <ProtectionLayer> */}
-    <RouterProvider router={router} />
-    {/* </ProtectionLayer> */}
+    <ProtectionLayer>
+      <RouterProvider router={router} />
+    </ProtectionLayer>
   </StrictMode>,
 );
