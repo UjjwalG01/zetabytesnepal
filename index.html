@@ -4,25 +4,106 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Zetabytes Nepal</title>
+    <meta name="theme-color" content="#FFFFFF" />
+    <!-- Night mode boot script disabled while ENABLE_THEME_TOGGLE is false
+  <script>
+    try {
+      if (localStorage.getItem("zb_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = "dark";
+      }
+    } catch (e) {}
+  </script>
+  -->
+    <title>Zetabytes Nepal — Software Engineering, Cloud SaaS &amp; Shaurya School ERP</title>
     <meta
       name="description"
-      content="Professional software development and digital solutions - Smart Operations and Smart Decisions."
+      content="Zetabytes Nepal Pvt. Ltd. is a Kathmandu-based software engineering company building Shaurya Software (School Operation Management System), cloud SaaS platforms, mobile portals, and custom software with local NPR billing and support."
     />
-    <meta name="keywords" content="software, nepal, development, web apps" />
-    <meta name="author" content="Zetabytes Nepal" />
-    <meta property="og:title" content="Zetabytes Nepal" />
-    <meta property="og:description" content="Professional software solutions." />
+    <meta
+      name="keywords"
+      content="Zetabytes Nepal, Shaurya Software, School Management System Nepal, School ERP Kathmandu, Student Parent Portal Nepal, SaaS Company Nepal, Software Development Kathmandu, School Fee Management Nepal"
+    />
+    <meta name="author" content="Zetabytes Nepal Pvt. Ltd." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://zetabytesnepal.com.np/" />
+
+    <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
+    <meta
+      property="og:title"
+      content="Zetabytes Nepal — Software Engineering &amp; Shaurya School ERP"
+    />
+    <meta
+      property="og:description"
+      content="Dependable cloud platforms, Shaurya School Management Software, and custom digital systems engineered in Kathmandu, Nepal."
+    />
     <meta property="og:site_name" content="Zetabytes Nepal" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://zetabytesnepal.com.np/" />
+    <meta property="og:image" content="https://zetabytesnepal.com.np/logo.png" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Zetabytes Nepal — Software Engineering &amp; Shaurya School ERP"
+    />
+    <meta
+      name="twitter:description"
+      content="Dependable cloud platforms, Shaurya School Management Software, and custom digital systems engineered in Kathmandu, Nepal."
+    />
+    <meta name="twitter:image" content="https://zetabytesnepal.com.np/logo.png" />
+
+    <!-- Structured Data (JSON-LD) for Google Rich Results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://zetabytesnepal.com.np/#organization",
+            "name": "Zetabytes Nepal Pvt. Ltd.",
+            "url": "https://zetabytesnepal.com.np/",
+            "logo": "https://zetabytesnepal.com.np/logo.png",
+            "email": "info@zetabytesnepal.com.np",
+            "telephone": "+977-971-6801616",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Chabahil-07",
+              "addressLocality": "Kathmandu",
+              "addressRegion": "Bagmati",
+              "addressCountry": "NP"
+            },
+            "areaServed": "NP"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://zetabytesnepal.com.np/#website",
+            "url": "https://zetabytesnepal.com.np/",
+            "name": "Zetabytes Nepal",
+            "publisher": { "@id": "https://zetabytesnepal.com.np/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Shaurya Software",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web, iOS, Android",
+            "description": "Cloud-based School Operation Management System built in Nepal covering academics, attendance, NEB/GPA examinations, fees and accounting, inventory, transport, and Student/Parent portals.",
+            "provider": { "@id": "https://zetabytesnepal.com.np/#organization" }
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap"
     />
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

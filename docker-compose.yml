@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: zetabytes_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zetabytes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zetabytes_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-zetabytes_cms}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zetabytes} -d ${POSTGRES_DB:-zetabytes_cms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zetabytes_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-zetabytes}:${POSTGRES_PASSWORD:-zetabytes_dev_pass}@db:5432/${POSTGRES_DB:-zetabytes_cms}
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+volumes:
+  postgres_data:

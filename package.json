@@ -11,9 +11,10 @@
     "build": "tsc -b && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview --port 8080",
-    "clean": "rm -rf dist",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "deploy": "npm run build",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "verify": "npm run lint && npm run typecheck && npm run build",
     "verify:fix": "npm run lint:fix && npm run typecheck && npm run build"
   },

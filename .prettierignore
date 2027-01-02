@@ -1,5 +1,9 @@
 node_modules
 dist
+build
+.claude
+.agent
+.impeccable
 .output
 .vinxi
 pnpm-lock.yaml

@@ -11,10 +11,28 @@ import { useEffect } from "react";
 import { SiteHeader } from "@/components/zeta/SiteHeader";
 import { SiteFooter } from "@/components/zeta/SiteFooter";
 import { TrialProvider } from "@/lib/trial-context";
+import { ProductTransitionProvider } from "@/lib/product-transition";
 import { TrialModal } from "@/components/zeta/TrialModal";
 import { Toaster } from "@/components/ui/sonner";
+import { isCurrentCmsPath } from "@/lib/cms-path";
+import { ThemeProvider, useTheme } from "@/lib/theme";
+import { SITE_URL } from "@/lib/site";
 
 function NotFoundComponent() {
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const shouldRedirectHome = pathname.startsWith("/admin") || pathname.startsWith("/zb-");
+
+  useEffect(() => {
+    if (shouldRedirectHome) {
+      void router.navigate({ to: "/", replace: true });
+    }
+  }, [router, shouldRedirectHome]);
+
+  if (shouldRedirectHome) {
+    return null;
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -75,12 +93,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       {
-        title: "Zetabytes Nepal - Smart Management SaaS for mobile & Education",
+        title: "Zetabytes Nepal — Software Engineering & Enterprise SaaS",
       },
       {
         name: "description",
         content:
-          "Zetabytes Nepal builds SHAURYA School - a modern, all-in-one SaaS school management system that streamlines academic, financial, administrative, and operational management for schools across Nepal.",
+          "Zetabytes Nepal engineers dependable cloud platforms, SaaS products, and custom digital systems for modern organizations across Nepal.",
       },
     ],
   }),
@@ -94,54 +112,98 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
  * Replaces the SSR-only <HeadContent /> shell so per-route titles /
  * meta descriptions still update in this pure SPA build.
  */
+function upsertMeta(attr: "name" | "property", key: string, content: string) {
+  let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
+
 function DocumentHeadSync() {
   const matches = useRouterState({ select: (s) => s.matches });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     let title: string | undefined;
     let description: string | undefined;
+    let ogTitle: string | undefined;
+    let ogDescription: string | undefined;
+    let canonical: string | undefined;
 
     for (const m of matches) {
       const meta = (m as { meta?: Array<Record<string, string | undefined>> }).meta;
-      if (!Array.isArray(meta)) continue;
-      for (const tag of meta) {
-        if (tag.title) title = tag.title;
-        if (tag.name === "description" && tag.content) description = tag.content;
+      if (Array.isArray(meta)) {
+        for (const tag of meta) {
+          if (tag.title) title = tag.title;
+          if (tag.name === "description" && tag.content) description = tag.content;
+          if (tag.property === "og:title" && tag.content) ogTitle = tag.content;
+          if (tag.property === "og:description" && tag.content) ogDescription = tag.content;
+        }
+      }
+      const links = (m as { links?: Array<Record<string, string | undefined>> }).links;
+      if (Array.isArray(links)) {
+        for (const link of links) {
+          if (link.rel === "canonical" && link.href) canonical = link.href;
+        }
       }
     }
 
+    const isCms = isCurrentCmsPath(pathname);
+    const resolvedCanonical = canonical || `${SITE_URL}${pathname === "/" ? "/" : pathname}`;
+
     if (title) document.title = title;
-    if (description) {
-      let el = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute("name", "description");
-        document.head.appendChild(el);
-      }
-      el.setAttribute("content", description);
+    if (description) upsertMeta("name", "description", description);
+    upsertMeta("name", "robots", isCms ? "noindex, nofollow" : "index, follow");
+
+    if (ogTitle || title) upsertMeta("property", "og:title", ogTitle || title || "");
+    if (ogDescription || description) {
+      upsertMeta("property", "og:description", ogDescription || description || "");
     }
-  }, [matches]);
+    upsertMeta("property", "og:url", resolvedCanonical);
+
+    let canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement("link");
+      canonicalEl.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute("href", resolvedCanonical);
+  }, [matches, pathname]);
 
   return null;
 }
 
+function ThemedToaster() {
+  const { theme } = useTheme();
+  return <Toaster position="top-center" richColors theme={theme} />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdmin = isCurrentCmsPath(pathname);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TrialProvider>
-        <DocumentHeadSync />
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
-          <SiteHeader />
-          <main className="flex-1">
-            <Outlet />
-          </main>
-          <SiteFooter />
-        </div>
-        <TrialModal />
-        <Toaster position="top-center" richColors />
-      </TrialProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <TrialProvider>
+          <ProductTransitionProvider>
+            <DocumentHeadSync />
+            <div className="flex min-h-screen flex-col bg-background text-foreground">
+              {!isAdmin && <SiteHeader />}
+              <main className="flex-1">
+                <Outlet />
+              </main>
+              {!isAdmin && <SiteFooter />}
+            </div>
+            <TrialModal />
+            <ThemedToaster />
+          </ProductTransitionProvider>
+        </TrialProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

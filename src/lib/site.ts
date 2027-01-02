@@ -16,12 +16,10 @@ export const SITE = {
 } as const;
 
 export const PRODUCTS = [
-  { slug: "shaurya-school", name: "Shaurya Software", tag: "School Operation Management System" },
-  // { slug: "student-portal", name: "Student/Parent App", tag: "Custom Institution Portals" },
-  // { slug: "shaurya-mobile", name: "Shaurya Mobile", tag: "Gym & mobile Management" },
-  // { slug: "zean-member-app", name: "Zean Member App", tag: "Gym Member App" },
+  { slug: "zean-school", name: "Shaurya Software", tag: "School Operation Management System" },
+  { slug: "student-portal", name: "Student/Parent Portal", tag: "Custom Institution Portals" },
 ] as const;
 
-export type ProductSlug = (typeof PRODUCTS)[number]["slug"];
+export type ProductSlug = (typeof PRODUCTS)[number]["slug"] | (string & {});
 
-export const SITE_URL = "https://zetabytesnepal.com.np"
+export const SITE_URL = "https://zetabytesnepal.com.np";

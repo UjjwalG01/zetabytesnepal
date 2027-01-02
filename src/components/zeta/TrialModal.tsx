@@ -23,16 +23,15 @@ import { toast } from "sonner";
 import { MessageCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { PRODUCTS, SITE, type ProductSlug } from "@/lib/site";
 import { useTrial } from "@/lib/trial-context";
+import { apiFetch, type PublicLeadResponse } from "@/lib/api";
 
-const PLAN_OPTIONS: Record<ProductSlug, string[]> = {
-  // "shaurya-mobile": ["Basic (up to 500 members)", "Premium (unlimited, biometric access)"],
-  "shaurya-school": [
+const PLAN_OPTIONS: Partial<Record<ProductSlug, string[]>> = {
+  "zean-school": [
     "Basic (up to 300 students)",
     "Standard (up to 1,000 students)",
     "Premium (unlimited, multi-branch)",
   ],
-  // "student-portal": [],
-  // "shaurya-member-app": ["Standard member app", "Digital Pass"],
+  "student-portal": [],
 };
 
 const WHATSAPP_NUMBER = SITE.phone;
@@ -66,26 +65,27 @@ export function TrialModal() {
   const { open, prefill, closeTrial } = useTrial();
 
   const [step, setStep] = useState(1);
-  const [product, setProduct] = useState<ProductSlug>(prefill.productSlug ?? "shaurya-school");
+  const [product, setProduct] = useState<ProductSlug>(prefill.productSlug ?? "zean-school");
   const [plan, setPlan] = useState<string>("");
   const [details, setDetails] = useState("");
   const [company, setCompany] = useState("");
   const [contactName, setContactName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<null | { url: string; summary: string }>(null);
 
-  const planOptions = PLAN_OPTIONS[product];
-  const needsFreeText = product === "shaurya-school";
+  const planOptions = PLAN_OPTIONS[product] ?? [];
+  const needsFreeText = product === "student-portal";
 
   useEffect(() => {
     if (open) {
       setStep(1);
       setSubmitted(null);
       setErrors({});
-      setProduct(prefill.productSlug ?? "shaurya-school");
+      setProduct(prefill.productSlug ?? "zean-school");
       setPlan(prefill.planLabel ?? "");
       setDetails("");
     }
@@ -175,9 +175,29 @@ export function TrialModal() {
     }
 
     setSubmitting(true);
-    const whatsappUrl = buildWhatsAppUrl();
+    let whatsappUrl = buildWhatsAppUrl();
+    let finalSummary = summary;
 
-    // Static SPA build — no backend. Lead is delivered via WhatsApp only.
+    try {
+      const saved = await apiFetch<PublicLeadResponse>("/public/leads", {
+        method: "POST",
+        body: JSON.stringify({
+          source: "trial",
+          organization: company,
+          contact_name: contactName,
+          phone,
+          email: email || null,
+          product_slug: product,
+          plan_label: planOrDetails || null,
+          message: needsFreeText ? details : null,
+          website,
+        }),
+      });
+      whatsappUrl = saved.whatsapp_url;
+      finalSummary = saved.summary;
+    } catch {
+      // Fallback to direct WhatsApp if backend is temporarily unreachable
+    }
 
     try {
       localStorage.setItem(RATE_LIMIT_KEY, String(Date.now()));
@@ -186,8 +206,8 @@ export function TrialModal() {
     }
 
     setSubmitting(false);
-    setSubmitted({ url: whatsappUrl, summary });
-    toast.success(summary);
+    setSubmitted({ url: whatsappUrl, summary: finalSummary });
+    toast.success(finalSummary);
 
     // Auto-open WhatsApp so user can send the pre-filled message.
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
@@ -216,6 +236,19 @@ export function TrialModal() {
             </div>
 
             <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+              {/* Invisible anti-spam honeypot field */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="trial-website">Website</label>
+                <input
+                  id="trial-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               {step === 1 && (
                 <>
                   <div className="space-y-2">
@@ -260,7 +293,7 @@ export function TrialModal() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@company.com"
+                      placeholder="principal@school.edu.np"
                       aria-invalid={!!errors.email}
                     />
                     {errors.email && <FieldError msg={errors.email} />}

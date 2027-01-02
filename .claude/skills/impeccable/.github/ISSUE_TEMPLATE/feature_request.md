@@ -3,7 +3,7 @@ name: Feature request
 about: Suggest a new command, skill reference, or improvement
 title: "[Feature] "
 labels: enhancement
-assignees: ''
+assignees: ""
 ---
 
 ## What problem does this solve?

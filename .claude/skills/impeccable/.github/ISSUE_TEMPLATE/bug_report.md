@@ -3,7 +3,7 @@ name: Bug report
 about: Something isn't working as expected
 title: "[Bug] "
 labels: bug
-assignees: ''
+assignees: ""
 ---
 
 ## What happened?
@@ -12,9 +12,9 @@ assignees: ''
 
 ## Steps to reproduce
 
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 ## Expected behavior
 
@@ -23,8 +23,8 @@ assignees: ''
 ## Provider & environment
 
 - **Provider** (Cursor / Claude Code / Gemini CLI / Codex / Copilot / Kiro / OpenCode):
-- **Provider version**: 
-- **OS**: 
+- **Provider version**:
+- **OS**:
 
 ## Additional context
 

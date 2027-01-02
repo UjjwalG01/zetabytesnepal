@@ -19,7 +19,7 @@ This repo is issue-first for outside contributions. If you are not `pbakaus` or 
 - [ ] Bug fix
 - [ ] Documentation update
 - [ ] Build system / tooling
-- [ ] Other: 
+- [ ] Other:
 
 ## Checklist
 

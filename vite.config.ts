@@ -1,3 +1,4 @@
+import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -8,6 +9,11 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 // `bun run build` outputs a fully static bundle to /dist that can be
 // dropped into a cPanel public_html folder alongside .htaccess.
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
   plugins: [
     tanstackRouter({
       target: "react",
@@ -20,8 +26,18 @@ export default defineConfig({
     tsconfigPaths(),
   ],
   server: {
-    host: true,
+    host: "127.0.0.1",
     port: 8080,
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+      },
+      "/uploads": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+      },
+    },
   },
   build: {
     sourcemap: false,

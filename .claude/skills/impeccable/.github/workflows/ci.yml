@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       skill_workflow:
-        description: 'Run billed, browser-backed Claude workflow completion tests'
+        description: "Run billed, browser-backed Claude workflow completion tests"
         type: boolean
         default: false
   # Nightly full live-e2e matrix. The smoke groups already gate every PR; the
   # full sweep is too slow for that, so it runs once a day against main.
   schedule:
-    - cron: '0 7 * * *'
+    - cron: "0 7 * * *"
 
 permissions:
   contents: read

@@ -32,7 +32,8 @@ function scanRoutes() {
     if (!hasNPR && content.includes("price")) {
       issues.push({
         file,
-        issue: "Price mentioned but no NPR (Rs.) formatting found - ensure Nepali currency formatting",
+        issue:
+          "Price mentioned but no NPR (Rs.) formatting found - ensure Nepali currency formatting",
         severity: "info",
       });
     }

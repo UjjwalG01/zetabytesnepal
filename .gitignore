@@ -15,6 +15,7 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+backups
 
 # Wrangler / Cloudflare
 .wrangler/
@@ -30,3 +31,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Internal security audit docs
+docs/security/
+
+# Python / Backend
+backend/.venv/
+backend/.env
+backend/*.db
+backend/uploads/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tsbuildinfo

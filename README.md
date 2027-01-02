@@ -1,4 +1,4 @@
-# Zean Site
+# Zetabytes Nepal
 
 A modern SaaS management platform built for Nepali institutions — gyms, schools, and wellness studios. The platform includes four products: Shaurya Mobile, Shaurya School, Student Portal, and Zean Member App.
 

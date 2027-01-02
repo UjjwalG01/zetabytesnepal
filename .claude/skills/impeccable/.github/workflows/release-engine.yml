@@ -10,7 +10,7 @@ name: release-engine
 # moved tag cannot swap the code this workflow runs.
 on:
   push:
-    tags: ['engine-v*']
+    tags: ["engine-v*"]
 # Same-run artifact transfers use ACTIONS_RUNTIME_TOKEN, not GITHUB_TOKEN;
 # they do not require actions: read/write. Keep downloads scoped to this run.
 permissions:
@@ -21,13 +21,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-14,       target: aarch64-apple-darwin,       short: darwin-arm64 }
+          - { os: macos-14, target: aarch64-apple-darwin, short: darwin-arm64 }
           # No Intel runner: GitHub retired macos-13. Apple's toolchain builds
           # x86_64 on an arm64 host natively once the target is installed.
-          - { os: macos-14,       target: x86_64-apple-darwin,        short: darwin-x64 }
-          - { os: ubuntu-latest,  target: x86_64-unknown-linux-musl,  short: linux-x64 }
-          - { os: ubuntu-latest,  target: aarch64-unknown-linux-musl, short: linux-arm64, cross: true }
-          - { os: windows-latest, target: x86_64-pc-windows-msvc,     short: windows-x64 }
+          - { os: macos-14, target: x86_64-apple-darwin, short: darwin-x64 }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, short: linux-x64 }
+          - {
+              os: ubuntu-latest,
+              target: aarch64-unknown-linux-musl,
+              short: linux-arm64,
+              cross: true,
+            }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, short: windows-x64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

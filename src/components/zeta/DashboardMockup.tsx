@@ -1,11 +1,5 @@
-
 import { useState } from "react";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Users,
   CalendarCheck,
@@ -22,7 +16,6 @@ import {
 } from "lucide-react";
 
 type Product = "mobile" | "school";
-
 
 const schoolTabs = [
   {
@@ -123,7 +116,6 @@ const schoolTabs = [
   },
 ] as const;
 
-
 const mobileTabs = [
   {
     id: "overview",
@@ -223,17 +215,11 @@ const mobileTabs = [
   },
 ] as const;
 
-export function DashboardMockup({
-  product,
-}: {
-  product: Product;
-}) {
+export function DashboardMockup({ product }: { product: Product }) {
   const tabs = product === "mobile" ? mobileTabs : schoolTabs;
   const [active, setActive] = useState<string>("overview");
 
-  const activeTab = tabs.some((tab) => tab.id === active)
-    ? active
-    : "overview";
+  const activeTab = tabs.some((tab) => tab.id === active) ? active : "overview";
 
   return (
     <div className="relative rounded-2xl border bg-card p-4 shadow-2xl shadow-primary/10 ring-1 ring-primary/5">
@@ -256,21 +242,13 @@ export function DashboardMockup({
         </div>
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={setActive}
-        className="mt-4"
-      >
+      <Tabs value={activeTab} onValueChange={setActive} className="mt-4">
         <TabsList className="grid w-full grid-cols-3 gap-1 bg-secondary/60 sm:grid-cols-6">
           {tabs.map((tab) => {
             const Icon = tab.icon;
 
             return (
-              <TabsTrigger
-                key={tab.id}
-                value={tab.id}
-                className="gap-1.5 text-xs"
-              >
+              <TabsTrigger key={tab.id} value={tab.id} className="gap-1.5 text-xs">
                 <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">{tab.label}</span>
               </TabsTrigger>
@@ -279,24 +257,15 @@ export function DashboardMockup({
         </TabsList>
 
         {tabs.map((tab) => (
-          <TabsContent
-            key={tab.id}
-            value={tab.id}
-            className="mt-4 space-y-4"
-          >
+          <TabsContent key={tab.id} value={tab.id} className="mt-4 space-y-4">
             <div className="grid grid-cols-3 gap-2">
               {tab.stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-lg border bg-background/50 p-3"
-                >
+                <div key={stat.label} className="rounded-lg border bg-background/50 p-3">
                   <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
                     {stat.label}
                   </div>
 
-                  <div className="mt-1 text-base font-semibold">
-                    {stat.value}
-                  </div>
+                  <div className="mt-1 text-base font-semibold">{stat.value}</div>
                 </div>
               ))}
             </div>
@@ -306,10 +275,7 @@ export function DashboardMockup({
                 <thead className="bg-secondary/60 text-muted-foreground">
                   <tr>
                     {tab.columns.map((column) => (
-                      <th
-                        key={column}
-                        className="whitespace-nowrap px-3 py-2 font-medium"
-                      >
+                      <th key={column} className="whitespace-nowrap px-3 py-2 font-medium">
                         {column}
                       </th>
                     ))}
@@ -320,10 +286,7 @@ export function DashboardMockup({
                   {tab.rows.map((row, rowIndex) => (
                     <tr key={rowIndex} className="border-t">
                       {row.map((cell, cellIndex) => (
-                        <td
-                          key={cellIndex}
-                          className="whitespace-nowrap px-3 py-2"
-                        >
+                        <td key={cellIndex} className="whitespace-nowrap px-3 py-2">
                           {cell}
                         </td>
                       ))}
